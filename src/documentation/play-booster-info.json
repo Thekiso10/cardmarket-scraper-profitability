@@ -1,0 +1,74 @@
+{
+  "tipo_sobre": "Play Booster",
+  "nombre_alternativo": "Sobre de Edición",
+  "total_cartas_jugables": 14,
+  "carta_no_jugable": {
+    "descripcion": "Ficha, carta de arte o anuncio",
+    "es_jugable": false
+  },
+  "slots": [
+    {
+      "posicion": "1-6",
+      "rareza": "Común",
+      "cantidad": 6,
+      "probabilidad_variante": null
+    },
+    {
+      "posicion": "7",
+      "rareza_base": "Común",
+      "cantidad": 1,
+      "probabilidad_variante": {
+        "tipo": "La Lista",
+        "probabilidad": "12.5%",
+        "descripcion": "Puede sustituir la carta común. La carta de La Lista puede tener cualquier rareza (Común a Mítica) y arte o marco especial."
+      }
+    },
+    {
+      "posicion": "8-10",
+      "rareza": "Infrecuente",
+      "cantidad": 3,
+      "probabilidad_variante": null
+    },
+    {
+      "posicion": "11",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "probabilidad_interna_mitica": "~13.5% (1 de cada 7,4 sobres en este slot)",
+      "aclaracion": "Siempre contiene una carta, que es Rara o Mítica. Cuando la rareza es Mítica, reemplaza a la Rara."
+    },
+    {
+      "posicion": "12",
+      "rareza": "Tierra básica",
+      "cantidad": 1,
+      "descripcion_visual": "Suele ser full art en colecciones modernas"
+    },
+    {
+      "posicion": "13",
+      "nombre": "Comodín sin foil",
+      "rareza": "Cualquiera (Común, Infrecuente, Rara, Mítica)",
+      "cantidad": 1,
+      "foil": false,
+      "nota": "Puede ser de cualquier rareza del set principal."
+    },
+    {
+      "posicion": "14",
+      "nombre": "Comodín foil",
+      "rareza": "Cualquiera (Común, Infrecuente, Rara, Mítica)",
+      "cantidad": 1,
+      "foil": true,
+      "nota": "Siempre acabado foil. También del set principal."
+    }
+  ],
+  "resumen_probabilidades_sobre": {
+    "minimo_rares_o_miticas": 1,
+    "maximo_rares_o_miticas": 4,
+    "distribucion_multiples_rares": {
+      "2_rares_miticas": "~26%",
+      "3_rares_miticas": "~2%",
+      "4_rares_miticas": "<1%"
+    },
+    "probabilidad_mitica_global": "Variable en función de los slots comodín"
+  },
+  "tiene_tratamientos_especiales_exclusivos": false,
+  "puede_contener_cartas_de_la_lista": true
+}

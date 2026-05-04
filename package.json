@@ -1,0 +1,22 @@
+{
+  "name": "scraper-profitability",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "dependencies": {
+    "csv-writer": "^1.6.0",
+    "ghost-cursor": "^1.4.2",
+    "puppeteer": "^24.42.0",
+    "puppeteer-cluster": "^0.25.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "random-useragent": "^0.5.0",
+    "winston": "^3.19.0"
+  },
+  "scripts": {
+    "serve": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "Thekiso",
+  "license": "ISC",
+  "description": ""
+}

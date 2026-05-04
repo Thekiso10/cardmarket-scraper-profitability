@@ -1,0 +1,35 @@
+{
+  "tipo_sobre": "Collector Booster",
+  "nombre_alternativo": "Sobre de Coleccionista",
+  "total_cartas_jugables": 15,
+  "composicion_garantizada_por_rareza": {
+    "Rara_o_Mítica": 5,
+    "Infrecuente": 4,
+    "Común": 5,
+    "Tierra_básica": 1
+  },
+  "propiedades_del_sobre": {
+    "cartas_foil": "10-13 cartas garantizadas",
+    "todos_los_tratamientos_especiales_disponibles": [
+      "Arte extendido (Extended Art)",
+      "Sin bordes (Borderless)",
+      "Foil grabado (Etched Foil)",
+      "Foil con textura (Textured Foil)",
+      "Marco retro (Retro Frame)",
+      "Showcase de la colección",
+      "Cartas serializadas (solo algunas cartas headliner)"
+    ],
+    "posibilidad_la_lista_o_special_guests": "Suele incluir un slot dedicado a cartas de La Lista o Special Guests, con rareza Rara/Mítica",
+    "probabilidad_cartas_serializadas": "Extremadamente baja (<1%), generalmente restringida a una o unas pocas cartas headliner de la colección"
+  },
+  "resumen_probabilidades_sobre": {
+    "minimo_rares_o_miticas": 5,
+    "nota": "Las 5 cartas de rareza Rara o Mítica son la base. Pueden existir rares extra si el slot de La Lista/Special Guest trae rareza Rara/Mítica o si alguna otra rareza se mejora puntualmente.",
+    "probabilidad_mitica_en_slot_raro": "~13.5% por cada uno de los 5 slots (se espera encontrar una media de 0,68 míticas base, redondeando de manera práctica entre 0 y 2 míticas por sobre en la mayoría de los casos)"
+  },
+  "slot_especial_tierra": {
+    "rareza": "Tierra básica",
+    "caracteristicas": "Siempre con tratamiento premium (sin bordes, foil de arte completo, etc.)"
+  },
+  "estructura_no_lineal": "Los slots no siguen un orden de rareza fijo como en el Play Booster. Todas las posiciones pueden incluir los tratamientos especiales mencionados."
+}
