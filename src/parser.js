@@ -13,12 +13,8 @@ function parseExpansions(maxYear, banList) {
     const expansions = [];
     const banListLower = banList.map(b => b.toLowerCase());
     
-    // Cardmarket suele agrupar por años en divs o section con un h2/h3 del año
-    const yearSections = document.querySelectorAll('div.expansion-list-year, section.year-section, div[id^="year-"]'); // Ajustar selectores según la estructura real
-    
-    // Alternativamente, buscar todos los enlaces de expansión si no están agrupados en contenedores claros
-    // Por simplificación, buscaremos todas las filas de expansiones que suelen estar en listas
-    const rows = document.querySelectorAll('.expansion-list .row, .table-striped tbody tr, a[href*="/Expansions/"]');
+    // Seleccionamos las filas de expansión según la estructura HTML proporcionada
+    const rows = document.querySelectorAll('.expansion-list .expansion-row');
 
     rows.forEach(row => {
         let name = '';
@@ -81,22 +77,20 @@ function parseExpansions(maxYear, banList) {
  */
 function parseCards() {
     const cards = [];
-    // Las cartas individuales en Cardmarket en la vista de lista
-    const rows = document.querySelectorAll('.table-striped tbody tr, .table-body .row');
+    // Las cartas individuales en Cardmarket en modo lista (?mode=list)
+    const rows = document.querySelectorAll('div[id^="productRow"]');
 
     rows.forEach(row => {
-        const nameEl = row.querySelector('.col-name a, .name a, td:nth-child(3) a');
-        const rarityEl = row.querySelector('.col-icon .icon, .rarity .icon, td:nth-child(4) span');
-        const priceEl = row.querySelector('.col-price, .price, td:nth-child(6)');
+        // Nombre de la carta (enlace dentro del div data-testid="name")
+        const nameEl = row.querySelector('[data-testid="name"] a');
+        // Rareza (icono SVG con aria-label indicando la rareza)
+        const rarityEl = row.querySelector('[data-testid="rarity"] svg[aria-label]');
+        // Precio mínimo (div data-testid="from_price")
+        const priceEl = row.querySelector('[data-testid="from_price"]');
 
         if (nameEl && priceEl) {
             const name = nameEl.innerText.trim();
-            // Algunas rarezas están como title o class en un icono
-            let rarity = 'Unknown';
-            if (rarityEl) {
-                rarity = rarityEl.getAttribute('title') || rarityEl.getAttribute('data-original-title') || rarityEl.className.replace('icon', '').trim();
-            }
-            
+            const rarity = rarityEl ? rarityEl.getAttribute('aria-label') : 'Unknown';
             const priceText = priceEl.innerText.trim(); // Ej: "0,02 €"
             
             cards.push({ name, rarity, price: priceText });

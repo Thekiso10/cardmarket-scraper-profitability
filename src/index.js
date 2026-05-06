@@ -5,50 +5,44 @@ const logger = require('./logger');
 const scraper = require('./scraper');
 
 async function main() {
-    logger.info('Iniciando Scraper de Rentabilidad de Cardmarket...');
+    logger.info('Iniciando Scraper de Rentabilidad de Cardmarket (puppeteer-real-browser)...');
     
-    let cluster;
+    let browserInstance;
+    let page;
+    
     try {
-        cluster = await scraper.setupCluster();
+        const result = await scraper.launchBrowser();
+        browserInstance = result.browser;
+        page = result.page;
         
         logger.info('Obteniendo lista de expansiones...');
-        // Obtenemos expansiones (lo ejecutamos a través del cluster para aprovechar evasión)
-        const expansions = await cluster.execute({}, scraper.taskGetExpansions);
+        const expansions = await scraper.taskGetExpansions(page);
         
         if (!expansions || expansions.length === 0) {
             logger.error('No se encontraron expansiones válidas o hubo un error al obtenerlas.');
-            await cluster.idle();
-            await cluster.close();
             return;
         }
 
         logger.info(`Total de expansiones a procesar: ${expansions.length}`);
 
-        // Iterar y encolar tareas para cada expansión
+        // Iterar secuencialmente (ya que no usamos cluster y queremos mantener la sesión activa de Cloudflare)
         for (const exp of expansions) {
-            // Encolar tarea de cartas sueltas
-            cluster.queue({
-                expansionName: exp.name,
-                url: exp.url
-            }, scraper.taskScrapeCards);
-
-            // Encolar tarea de cajas de sobres
-            cluster.queue({
-                expansionName: exp.name
-            }, scraper.taskScrapeBoxes);
+            await scraper.taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
+            await scraper.taskScrapeBoxes(page, { expansionName: exp.name });
+            
+            // Guardar cookies entre iteraciones grandes por si se interrumpe
+            await scraper.saveCookies(page);
         }
 
-        // Esperar a que el cluster termine todas las tareas
-        logger.info('Esperando a que terminen todas las tareas del cluster...');
-        await cluster.idle();
         logger.info('Todas las tareas finalizadas.');
 
     } catch (error) {
         logger.error(`Error crítico en la ejecución principal: ${error.message}`);
     } finally {
-        if (cluster) {
-            await cluster.close();
-            logger.info('Cluster cerrado. Fin de la ejecución.');
+        if (browserInstance) {
+            if (page) await scraper.saveCookies(page);
+            await browserInstance.close();
+            logger.info('Navegador cerrado. Fin de la ejecución.');
         }
     }
 }

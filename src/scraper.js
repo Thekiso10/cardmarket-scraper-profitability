@@ -1,15 +1,10 @@
-const { Cluster } = require('puppeteer-cluster');
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
-const randomUseragent = require('random-useragent');
-const { createCursor } = require('ghost-cursor');
+const fs = require('fs');
+const { connect } = require('puppeteer-real-browser');
 
 const config = require('./config');
 const logger = require('./logger');
 const parsers = require('./parser');
 const csvWriter = require('./csvWriter');
-
-puppeteer.use(StealthPlugin());
 
 /**
  * Retardo aleatorio
@@ -17,58 +12,59 @@ puppeteer.use(StealthPlugin());
 const delay = (ms) => new Promise(res => setTimeout(res, ms + Math.random() * 500));
 
 /**
- * Función para inicializar el cluster
+ * Cargar cookies desde archivo
  */
-async function setupCluster() {
-    const cluster = await Cluster.launch({
-        concurrency: Cluster.CONCURRENCY_CONTEXT,
-        maxConcurrency: config.CONCURRENCY,
-        puppeteer: puppeteer,
-        puppeteerOptions: {
-            headless: 'new', // Usa el nuevo modo headless o cambiar a false para debug
-            args: [
-                '--no-sandbox',
-                '--disable-setuid-sandbox',
-                '--disable-blink-features=AutomationControlled',
-                '--disable-infobars',
-                '--window-size=1920,1080',
-            ],
-            defaultViewport: null,
-        },
-        timeout: 120000, // 2 minutos de timeout por tarea
-        retryLimit: 3,   // Reintentar hasta 3 veces si falla (ej. por Cloudflare)
-        retryDelay: 5000 // Esperar 5s antes de reintentar
-    });
-
-    cluster.on('taskerror', (err, data, willRetry) => {
-        if (willRetry) {
-            logger.warn(`Error en tarea ${data.url || data.expansionName}. Reintentando... (${err.message})`);
-        } else {
-            logger.error(`Fallo definitivo en tarea ${data.url || data.expansionName}: ${err.message}`);
+async function loadCookies(page) {
+    if (fs.existsSync(config.COOKIES_PATH)) {
+        try {
+            const cookiesString = fs.readFileSync(config.COOKIES_PATH, 'utf8');
+            const cookies = JSON.parse(cookiesString);
+            await page.setCookie(...cookies);
+            logger.info('Cookies cargadas exitosamente.');
+        } catch (error) {
+            logger.error('Error al cargar cookies (probablemente archivo corrupto o vacío):', error.message);
         }
-    });
-
-    return cluster;
+    }
 }
 
 /**
- * Configura la página para evadir detecciones y simular usuario
+ * Guardar cookies en archivo
  */
-async function setupPage(page) {
-    const userAgent = randomUseragent.getRandom(ua => ua.browserName === 'Chrome' && parseFloat(ua.browserMajor) > 90);
-    await page.setUserAgent(userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36');
+async function saveCookies(page) {
+    try {
+        const cookies = await page.cookies();
+        fs.writeFileSync(config.COOKIES_PATH, JSON.stringify(cookies, null, 2));
+        logger.info('Cookies guardadas.');
+    } catch (error) {
+        logger.error('Error al guardar cookies:', error.message);
+    }
+}
+
+/**
+ * Lanzar navegador con puppeteer-real-browser para evadir Cloudflare
+ */
+async function launchBrowser() {
+    logger.info('Iniciando puppeteer-real-browser...');
+    const { browser, page } = await connect({
+        headless: false, // Turnstile funciona mejor en false
+        turnstile: true, // Auto resolver Cloudflare
+        args: ['--window-size=1920,1080'],
+        customConfig: {},
+        disableXvfb: false,
+        ignoreAllFlags: false
+    });
     
-    // Ghost cursor
-    const cursor = createCursor(page);
+    // El tamaño de la ventana a veces hay que forzarlo en el viewport
+    await page.setViewport({ width: 1920, height: 1080 });
     
-    return cursor;
+    await loadCookies(page);
+    return { browser, page };
 }
 
 /**
  * Tarea: Obtener lista de expansiones
  */
-async function taskGetExpansions({ page, data }) {
-    const cursor = await setupPage(page);
+async function taskGetExpansions(page) {
     const url = `${config.BASE_URL}/Expansions`;
     logger.info(`Navegando a expansiones: ${url}`);
     
@@ -76,9 +72,11 @@ async function taskGetExpansions({ page, data }) {
     await delay(config.DELAYS.pageLoad);
 
     // Simular algo de scroll
-    await cursor.moveTo({ x: 500, y: 500 });
     await page.evaluate(() => window.scrollBy(0, 500));
     await delay(config.DELAYS.scroll);
+
+    // Esperar a que la lista de expansiones aparezca en el DOM (puede ser asíncrono)
+    await page.waitForSelector('.expansion-row', { timeout: 15000 }).catch(() => logger.warn('No se encontró .expansion-row a tiempo.'));
 
     // Extraer datos inyectando la función del parser
     const expansions = await page.evaluate(parsers.parseExpansions, config.MAX_YEAR, config.BAN_LIST);
@@ -88,30 +86,115 @@ async function taskGetExpansions({ page, data }) {
 }
 
 /**
- * Tarea: Extraer cartas individuales
+ * Tarea: Extraer cartas individuales (con paginación)
  */
-async function taskScrapeCards({ page, data }) {
+async function taskScrapeCards(page, data) {
     const { expansionName, url } = data;
-    const cursor = await setupPage(page);
     logger.info(`Scraping cartas de: ${expansionName} (${url})`);
 
-    // Añadir paginación si hay múltiples páginas. Cardmarket suele mostrar muchas y tener paginador
-    // Para simplificar, asumimos que obtenemos la primera vista. En un caso real, habría que loopear.
-    
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await delay(config.DELAYS.pageLoad);
+    // Extraer el slug de la expansión de la URL
+    const slug = url.split('/Expansions/').pop();
+    // Construir la URL de cartas sueltas en modo lista
+    const singlesBaseUrl = `${config.BASE_URL}/Products/Singles/${slug}`;
+    let currentPage = 1;
+    let allCards = [];
 
-    // Simular scroll para cargar imágenes o activar lazy loading si lo hay
-    await cursor.moveTo({ x: 300, y: 400 });
-    await page.evaluate(() => window.scrollBy(0, 1000));
-    await delay(config.DELAYS.scroll);
+    while (true) {
+        const singlesUrl = `${singlesBaseUrl}?mode=list&page=${currentPage}`;
+        logger.info(`Página ${currentPage} de cartas: ${singlesUrl}`);
 
-    const cards = await page.evaluate(parsers.parseCards);
-    logger.info(`Extraídas ${cards.length} cartas de ${expansionName}`);
+        let cards = [];
+        let pageLoaded = false;
+        const MAX_RETRIES = 3;
+
+        for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            await page.goto(singlesUrl, { waitUntil: 'networkidle2', timeout: 60000 });
+            await delay(config.DELAYS.pageLoad);
+
+            // Detectar si estamos en una página de desafío Cloudflare o error
+            const pageStatus = await page.evaluate(() => {
+                const title = document.title || '';
+                const bodyText = document.body ? document.body.innerText.substring(0, 300) : '';
+                const hasChallengeForm = !!document.querySelector('#challenge-form, #cf-challenge-running, .cf-browser-verification');
+                const hasProductRows = document.querySelectorAll('div[id^="productRow"]').length;
+                const hasResultsText = bodyText.match(/(\d+)\s*Resultados/i);
+                const totalResults = hasResultsText ? parseInt(hasResultsText[1]) : -1;
+                return { title, hasChallengeForm, hasProductRows, totalResults, bodySnippet: bodyText.substring(0, 150) };
+            });
+
+            if (pageStatus.hasChallengeForm) {
+                logger.warn(`Intento ${attempt}/${MAX_RETRIES}: Cloudflare challenge detectado en ${singlesUrl}. Esperando...`);
+                // Esperar a que Cloudflare (y p-real-browser) resuelva el challenge automáticamente
+                await delay(10000 + (attempt * 5000));
+                await page.waitForSelector('div[id^="productRow"]', { timeout: 30000 }).catch(() => null);
+            }
+
+            // Esperar a que los productos aparezcan en el DOM
+            const hasProducts = await page.waitForSelector('div[id^="productRow"]', { timeout: 20000 }).catch(() => null);
+
+            if (hasProducts) {
+                // Simular scroll
+                await page.evaluate(() => window.scrollBy(0, 1000));
+                await delay(config.DELAYS.scroll);
+
+                cards = await page.evaluate(parsers.parseCards);
+                if (cards.length > 0) {
+                    pageLoaded = true;
+                    break;
+                }
+                // productRow existe pero parseCards devuelve 0 - debug
+                const debugHtml = await page.evaluate(() => {
+                    const firstRow = document.querySelector('div[id^="productRow"]');
+                    return firstRow ? firstRow.innerHTML.substring(0, 500) : 'NO productRow found';
+                });
+                logger.warn(`Intento ${attempt}/${MAX_RETRIES}: productRow encontrado pero 0 cartas parseadas. HTML: ${debugHtml}`);
+            } else {
+                // Sin productRow - puede que la página tenga 0 resultados legítimos
+                if (pageStatus.totalResults === 0) {
+                    logger.info(`La expansión no tiene cartas sueltas (0 resultados).`);
+                    pageLoaded = true; // Legítimamente vacía
+                    break;
+                }
+                logger.warn(`Intento ${attempt}/${MAX_RETRIES}: No se encontraron productRow en ${singlesUrl}. Título: "${pageStatus.title}" | ${pageStatus.bodySnippet}`);
+            }
+
+            if (attempt < MAX_RETRIES) {
+                const retryDelay = 5000 * attempt; // 5s, 10s, 15s
+                logger.info(`Reintentando en ${retryDelay / 1000}s...`);
+                await delay(retryDelay);
+            }
+        }
+
+        if (!pageLoaded || cards.length === 0) {
+            if (!pageLoaded) {
+                logger.error(`Fallo tras ${MAX_RETRIES} intentos para página ${currentPage} de ${expansionName}`);
+            }
+            break;
+        }
+
+        logger.info(`Página ${currentPage}: ${cards.length} cartas extraídas`);
+        allCards = allCards.concat(cards);
+
+        // Comprobar si hay una página siguiente
+        const hasNextPage = await page.evaluate(() => {
+            const pagination = document.querySelector('#pagination');
+            if (!pagination) return false;
+            // El botón "siguiente" es un enlace con data-direction="next"
+            const nextBtn = pagination.querySelector('a.pagination-control[data-direction="next"]');
+            // Si el botón existe y NO tiene la clase "disabled", hay siguiente página
+            return nextBtn && !nextBtn.classList.contains('disabled');
+        });
+
+        if (!hasNextPage) break;
+        currentPage++;
+        await delay(config.DELAYS.requestInterval);
+    }
+
+    logger.info(`Total extraídas: ${allCards.length} cartas de ${expansionName}`);
 
     // Guardar CSVs
-    if (cards.length > 0) {
-        const records = await csvWriter.writeCardsCsv(expansionName, cards);
+    if (allCards.length > 0) {
+        const records = await csvWriter.writeCardsCsv(expansionName, allCards);
         await csvWriter.writeSummaryCsv(expansionName, records);
     }
 }
@@ -119,17 +202,17 @@ async function taskScrapeCards({ page, data }) {
 /**
  * Tarea: Extraer ofertas de Booster Boxes y Collector Boxes
  */
-async function taskScrapeBoxes({ page, data }) {
+async function taskScrapeBoxes(page, data) {
     const { expansionName } = data;
-    const cursor = await setupPage(page);
     logger.info(`Scraping cajas de: ${expansionName}`);
 
     const baseBoxUrl = `${config.BASE_URL}/Products/Booster-Boxes`;
-    // Formatear el nombre de la expansión para la URL (Cardmarket usa CamelCase o guiones, esto puede requerir ajuste específico)
+    // Formatear el nombre de la expansión para la URL (Cardmarket usa CamelCase o guiones)
     const formattedName = expansionName.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-');
     
     const boxTypes = [
         { type: 'Booster Box', url: `${baseBoxUrl}/${formattedName}-Booster-Box` },
+        { type: 'Play Booster Box', url: `${baseBoxUrl}/${formattedName}-Play-Booster-Box` },
         { type: 'Collector Booster Box', url: `${baseBoxUrl}/${formattedName}-Collector-Booster-Box` }
     ];
 
@@ -140,14 +223,13 @@ async function taskScrapeBoxes({ page, data }) {
             await page.goto(box.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
             await delay(config.DELAYS.pageLoad);
             
-            // Si la página devuelve 404 (producto no existe), Cardmarket suele redirigir o mostrar un mensaje
+            // Si la página devuelve 404 (producto no existe)
             const is404 = await page.evaluate(() => document.title.includes('404') || document.body.innerText.includes('Product not found'));
             if (is404) {
                 logger.warn(`No se encontró la caja ${box.type} para ${expansionName} en ${box.url}`);
                 continue;
             }
 
-            await cursor.moveTo({ x: 400, y: 500 });
             await page.evaluate(() => window.scrollBy(0, 800));
             await delay(config.DELAYS.scroll);
 
@@ -176,7 +258,9 @@ async function taskScrapeBoxes({ page, data }) {
 }
 
 module.exports = {
-    setupCluster,
+    launchBrowser,
+    loadCookies,
+    saveCookies,
     taskGetExpansions,
     taskScrapeCards,
     taskScrapeBoxes

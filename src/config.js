@@ -2,7 +2,7 @@ const path = require('path');
 
 const config = {
     // URL base de Cardmarket
-    BASE_URL: 'https://www.cardmarket.com/en/Magic',
+    BASE_URL: 'https://www.cardmarket.com/es/Magic',
 
     // Año máximo hasta el cual revisar colecciones
     MAX_YEAR: 2020,
@@ -10,15 +10,18 @@ const config = {
     // Array de nombres de colecciones a excluir
     BAN_LIST: ['Secret Lair', 'Art Series', 'Oversized', 'Promos', 'Token', 'World Championship'],
 
-    // Número máximo de pestañas/navegadores simultáneos
-    CONCURRENCY: 1,
+    // Directorio de salida para los CSV (agrupado por fecha de ejecución)
+    OUTPUT_DIR: path.join(__dirname, '..', 'output', new Date().toISOString().slice(0, 10)),
 
-    // Tiempos en milisegundos para acciones del scraper
+    // Archivo donde se guardarán las cookies para persistencia de sesión
+    COOKIES_PATH: path.join(__dirname, '..', 'cookies.json'),
+
+    // Tiempos en milisegundos para acciones del scraper (aumentados para Cloudflare)
     DELAYS: {
-        pageLoad: 3000,
+        pageLoad: 6000,
         click: 500,
-        scroll: 1000,
-        requestInterval: 1500,
+        scroll: 2000,
+        requestInterval: 4000,
     },
 
     // Directorio de salida para los CSV (agrupado por fecha de ejecución)
