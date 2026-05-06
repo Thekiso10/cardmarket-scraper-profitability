@@ -42,11 +42,11 @@ async function taskGetExpansions(page) {
             logger.warn(`Intento ${attempt}/${MAX_RETRIES}: Error de navegación (ej. Frame detached): ${err.message}`);
         }
 
-        if (attempt < MAX_RETRIES) {
+        if (!success && attempt < MAX_RETRIES) {
             logger.info(`Reintentando expansiones en 5 segundos...`);
             await delay(5000);
-            attempt++;
         }
+        attempt++;
     }
 
     logger.info(`Se encontraron ${expansions ? expansions.length : 0} expansiones válidas.`);

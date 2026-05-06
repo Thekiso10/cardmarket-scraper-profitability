@@ -13,42 +13,49 @@ function parseExpansions(maxYear, banList) {
     const expansions = [];
     const banListLower = banList.map(b => b.toLowerCase());
     
-    // Seleccionamos las filas de expansión según la estructura HTML proporcionada
+    // Seleccionamos las filas de expansión.
+    // IMPORTANTE: Usamos data-local-name y data-url (atributos del DOM, siempre disponibles)
+    // en vez de innerText, porque las secciones de años anteriores están dentro de
+    // <div class="collapse"> (sin "show") y Bootstrap las oculta con display:none.
+    // innerText devuelve "" para elementos ocultos, pero los atributos y textContent sí funcionan.
     const rows = document.querySelectorAll('.expansion-list .expansion-row');
 
     rows.forEach(row => {
-        let name = '';
-        let url = '';
-        let infoText = row.innerText.trim().toLowerCase();
+        // Leer nombre y URL desde atributos data-* (fiables, siempre presentes)
+        const name = (row.getAttribute('data-local-name') || '').trim();
+        const dataUrl = (row.getAttribute('data-url') || '').trim();
 
-        const link = row.querySelector('a');
-        if (!link) return;
-        name = link.innerText.trim();
-        url = link.href;
+        if (!name || !dataUrl) return;
 
-        // Filtro de "0 cartas" o similar (colecciones no salidas)
-        if (/0\s*cartas/i.test(infoText) || /0\s*cards/i.test(infoText)) {
-            return;
+        // Construir URL completa
+        const url = dataUrl.startsWith('http')
+            ? dataUrl
+            : 'https://www.cardmarket.com' + dataUrl;
+
+        // Filtro de "0 cartas" (colecciones no salidas aún)
+        // El conteo de cartas está en el div .col-2 dentro de la fila (ej. "0 Cartas", "281 Cartas")
+        const cardCountEl = row.querySelector('.col-2');
+        if (cardCountEl) {
+            const cardText = (cardCountEl.textContent || '').trim();
+            const match = cardText.match(/^(\d+)/);
+            if (match && parseInt(match[1]) === 0) return;
         }
 
-        // Extraer el año de la sección padre (h2 que contiene el año, ej. "2026")
+        // Extraer el año de la sección padre <section> → <h2>
         let year = new Date().getFullYear();
         const section = row.closest('section');
         if (section) {
             const h2 = section.querySelector('h2');
             if (h2) {
-                const match = h2.innerText.match(/\d{4}/);
+                // textContent del h2 siempre contiene el año aunque la sección esté colapsada
+                const match = (h2.textContent || '').match(/\d{4}/);
                 if (match) {
                     year = parseInt(match[0]);
                 }
             }
-        } else {
-            // Fallback: buscar 4 dígitos en el texto de la fila
-            const matchYear = infoText.match(/\d{4}/);
-            if (matchYear) year = parseInt(matchYear[0]);
         }
 
-        // maxYear actúa como límite inferior (ej. revisar hasta 2024, ignorar 2023)
+        // maxYear actúa como límite inferior (ej. 2025 = incluir desde 2025 en adelante)
         if (year < maxYear) return;
 
         // Filtro banlist
@@ -56,14 +63,10 @@ function parseExpansions(maxYear, banList) {
         const isBanned = banListLower.some(banWord => nameLower.includes(banWord));
         if (isBanned) return;
 
-        // Detectar si es un padre (suele tener sub-elementos o una flecha de despliegue)
-        const isParent = row.classList.contains('parent-expansion') || row.querySelector('.icon-parent') !== null;
-        if (isParent) return; // Saltamos padres, asumimos que los hijos también se listan
-
         expansions.push({ name, url });
     });
 
-    // Deduplicar
+    // Deduplicar por URL
     const uniqueExpansions = [];
     const seen = new Set();
     for (const exp of expansions) {
