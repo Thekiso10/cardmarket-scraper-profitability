@@ -8,22 +8,23 @@ const csvWriter = require('../../utils/csvWriter');
  * Tarea: Extraer ofertas de Booster Boxes y Collector Boxes
  */
 async function taskScrapeBoxes(page, data) {
-    const { expansionName } = data;
+    const { expansionName, url } = data;
     logger.info(`Scraping cajas de: ${expansionName}`);
 
     const baseBoxUrl = `${config.BASE_URL}/Products/Booster-Boxes`;
-    // Formatear el nombre de la expansión para la URL (Cardmarket usa CamelCase o guiones)
-    const formattedName = expansionName.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-');
+    // Extraer el slug en inglés de la URL de la expansión
+    // Ej: "https://www.cardmarket.com/es/Magic/Expansions/Secrets-of-Strixhaven" → "Secrets-of-Strixhaven"
+    const slug = url.split('/Expansions/').pop();
     
     const boxTypes = [
-        { type: 'Booster Box', url: `${baseBoxUrl}/${formattedName}-Booster-Box` },
-        { type: 'Play Booster Box', url: `${baseBoxUrl}/${formattedName}-Play-Booster-Box` },
-        { type: 'Collector Booster Box', url: `${baseBoxUrl}/${formattedName}-Collector-Booster-Box` }
+        { type: 'Play Booster Box', url: `${baseBoxUrl}/${slug}-Play-Booster-Box` },
+        { type: 'Collector Booster Box', url: `${baseBoxUrl}/${slug}-Collector-Booster-Box` }
     ];
 
     const results = [];
 
     for (const box of boxTypes) {
+        logger.info(`URL de la caja: ${box.url}`);
         try {
             await page.goto(box.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
             await delay(config.DELAYS.pageLoad);
