@@ -35,30 +35,25 @@ async function showMainMenu(rl) {
 }
 
 /**
- * Pide al usuario el slug o URL de una colección y construye los datos necesarios.
+ * Pide al usuario el slug de una colección y construye los datos necesarios.
  * No necesita scrapear la lista de expansiones → más rápido y sin límite de año.
  *
- * El usuario puede introducir:
- *   - Un slug: "Secrets-of-Strixhaven"
- *   - Una URL completa: "https://www.cardmarket.com/es/Magic/Expansions/Secrets-of-Strixhaven"
  *
  * @param {readline.Interface} rl
  * @returns {Promise<Object|null>} { name, url } o null si se aborta
  */
 async function askSingleExpansion(rl) {
     console.log('\n  ── Scraper de colección individual ──');
-    console.log('  Introduce el slug o la URL de la colección.');
-    console.log('  Ejemplo slug: Secrets-of-Strixhaven');
-    console.log('  Ejemplo URL:  https://www.cardmarket.com/es/Magic/Expansions/Secrets-of-Strixhaven\n');
+    console.log('  Introduce el slug de la colección.');
+    console.log('  Ejemplo slug: Secrets-of-Strixhaven\n');
 
-    const input = (await ask(rl, '  Slug o URL: ')).trim();
+    const input = (await ask(rl, '  Slug: ')).trim();
 
     if (!input) {
         console.log('  No se introdujo nada. Abortando.');
         return null;
     }
 
-    // Extraer slug: si es URL completa, tomar la parte tras /Expansions/
     let slug;
     if (input.includes('/Expansions/')) {
         slug = input.split('/Expansions/').pop().replace(/\/+$/, '');
