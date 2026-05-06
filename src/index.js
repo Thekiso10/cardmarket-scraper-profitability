@@ -57,8 +57,11 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 process.on('uncaughtException', (err) => {
-    logger.error(`Uncaught Exception: ${err.message}`);
-    process.exit(1);
+    console.error('Uncaught Exception:', err);
+    // Give winston a moment to flush if needed, but console.error is sync
+    setTimeout(() => {
+        process.exit(1);
+    }, 100);
 });
 
 // Ejecutar

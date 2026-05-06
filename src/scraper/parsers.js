@@ -19,29 +19,34 @@ function parseExpansions(maxYear, banList) {
     rows.forEach(row => {
         let name = '';
         let url = '';
-        let yearText = '';
-        let infoText = '';
+        let infoText = row.innerText.trim().toLowerCase();
 
-        if (row.tagName.toLowerCase() === 'a') {
-            name = row.innerText.trim();
-            url = row.href;
-            // Intentar buscar el año cercano si es posible, o asumir año actual
-        } else {
-            const link = row.querySelector('a');
-            if (!link) return;
-            name = link.innerText.trim();
-            url = link.href;
-            infoText = row.innerText.trim().toLowerCase();
-            yearText = infoText;
-        }
+        const link = row.querySelector('a');
+        if (!link) return;
+        name = link.innerText.trim();
+        url = link.href;
 
         // Filtro de "0 cartas" o similar (colecciones no salidas)
         if (/0\s*cartas/i.test(infoText) || /0\s*cards/i.test(infoText)) {
             return;
         }
 
-        const matchYear = yearText.match(/\d{4}/);
-        const year = matchYear ? parseInt(matchYear[0]) : new Date().getFullYear();
+        // Extraer el año de la sección padre (h2 que contiene el año, ej. "2026")
+        let year = new Date().getFullYear();
+        const section = row.closest('section');
+        if (section) {
+            const h2 = section.querySelector('h2');
+            if (h2) {
+                const match = h2.innerText.match(/\d{4}/);
+                if (match) {
+                    year = parseInt(match[0]);
+                }
+            }
+        } else {
+            // Fallback: buscar 4 dígitos en el texto de la fila
+            const matchYear = infoText.match(/\d{4}/);
+            if (matchYear) year = parseInt(matchYear[0]);
+        }
 
         // maxYear actúa como límite inferior (ej. revisar hasta 2024, ignorar 2023)
         if (year < maxYear) return;
