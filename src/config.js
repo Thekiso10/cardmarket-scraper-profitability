@@ -5,7 +5,7 @@ const config = {
     BASE_URL: 'https://www.cardmarket.com/es/Magic',
 
     // Año máximo hasta el cual revisar colecciones
-    MAX_YEAR: 2025,
+    MAX_YEAR: 2022,
 
     // Array de nombres de colecciones a excluir
     BAN_LIST: ['Secret Lair', 'Art Series', 'Oversized', 'Promos', 'Token', 'World Championship'],

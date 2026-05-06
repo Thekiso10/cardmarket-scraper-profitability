@@ -9,6 +9,14 @@ const csvWriter = require('../../utils/csvWriter');
  */
 async function taskScrapeBoxes(page, data) {
     const { expansionName, url } = data;
+
+    // Solo las colecciones principales tienen cajas.
+    // Sub-colecciones (Extras, Tokens, Commander:, etc.) contienen ':' en el nombre.
+    if (expansionName.includes(':')) {
+        logger.info(`Saltando cajas de "${expansionName}" (sub-colección sin cajas).`);
+        return;
+    }
+
     logger.info(`Scraping cajas de: ${expansionName}`);
 
     const baseBoxUrl = `${config.BASE_URL}/Products/Booster-Boxes`;

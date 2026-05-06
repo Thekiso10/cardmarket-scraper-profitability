@@ -31,7 +31,7 @@ async function main() {
 
         // Iterar secuencialmente (ya que no usamos cluster y queremos mantener la sesión activa de Cloudflare)
         for (const exp of expansions) {
-            //await taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
+            await taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
             await taskScrapeBoxes(page, { expansionName: exp.name, url: exp.url });
             
             // Guardar cookies entre iteraciones grandes por si se interrumpe
