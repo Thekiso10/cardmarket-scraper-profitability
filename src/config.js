@@ -11,7 +11,7 @@ const config = {
     BAN_LIST: ['Secret Lair', 'Art Series', 'Oversized', 'Promos', 'Token', 'World Championship', 'Commander', 'Eternal'],
 
     // Array de nombres a excluir de la búsqueda de cajas (sub-colecciones sin booster boxes)
-    BOX_BAN_LIST: ['Extras', 'Tokens', 'Promos', 'Commander', 'Eternal', 'Source Material', 'Jumpstart', 'Starter', 'Beginner', 'Remastered', 'Playtest', 'Reprints', 'First-Place', 'Mystical Archive', 'Secret Lair', 'Art Series', 'Oversized', 'World Championship', 'Lunar New Year', 'Holiday'],
+    BOX_BAN_LIST: ['Extras', 'Tokens', 'Promos', 'Commander', 'Eternal', 'Source Material', 'Jumpstart', 'Starter', 'Beginner', 'Playtest', 'Reprints', 'First-Place', 'Mystical Archive', 'Secret Lair', 'Art Series', 'Oversized', 'World Championship', 'Lunar New Year', 'Holiday'],
 
     // Directorio de salida para los CSV (agrupado por fecha de ejecución)
     OUTPUT_DIR: path.join(__dirname, '..', 'output', new Date().toISOString().slice(0, 10)),

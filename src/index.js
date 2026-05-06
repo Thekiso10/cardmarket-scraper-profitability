@@ -1,5 +1,3 @@
-const fs = require('fs');
-const path = require('path');
 const config = require('./config');
 const logger = require('./utils/logger');
 const { launchBrowser } = require('./browser/manager');
@@ -7,42 +5,75 @@ const { saveCookies } = require('./browser/session');
 const taskGetExpansions = require('./scraper/tasks/expansions');
 const taskScrapeCards = require('./scraper/tasks/cards');
 const taskScrapeBoxes = require('./scraper/tasks/boxes');
+const { createRL, showMainMenu, askSingleExpansion } = require('./menu');
 
+// ─── Procesamiento de una expansión (cartas + cajas) ─────────────────
+async function processExpansion(page, exp) {
+    await taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
+    await taskScrapeBoxes(page, { expansionName: exp.name, url: exp.url });
+    await saveCookies(page);
+}
+
+// ─── Main ────────────────────────────────────────────────────────────
 async function main() {
-    logger.info('Iniciando Scraper de Rentabilidad de Cardmarket (puppeteer-real-browser)...');
-    
+    const rl = createRL();
+    const option = await showMainMenu(rl);
+
+    if (option === '3') {
+        console.log('  Hasta luego!');
+        rl.close();
+        return;
+    }
+
+    if (option !== '1' && option !== '2') {
+        console.log('  Opción no válida.');
+        rl.close();
+        return;
+    }
+
+    // Modo individual: pedir datos ANTES de abrir el navegador
+    let singleExpansion = null;
+    if (option === '2') {
+        singleExpansion = await askSingleExpansion(rl);
+        if (!singleExpansion) {
+            rl.close();
+            return;
+        }
+    }
+
     let browserInstance;
     let page;
-    
+
     try {
+        logger.info('Iniciando Scraper de Rentabilidad de Cardmarket...');
         const result = await launchBrowser();
         browserInstance = result.browser;
         page = result.page;
-        
-        logger.info('Obteniendo lista de expansiones...');
-        const expansions = await taskGetExpansions(page);
-        
-        if (!expansions || expansions.length === 0) {
-            logger.error('No se encontraron expansiones válidas o hubo un error al obtenerlas.');
-            return;
-        }
 
-        logger.info(`Total de expansiones a procesar: ${expansions.length}`);
+        if (option === '1') {
+            // Modo completo: obtener lista y procesar todas
+            logger.info('Obteniendo lista de expansiones...');
+            const expansions = await taskGetExpansions(page);
 
-        // Iterar secuencialmente (ya que no usamos cluster y queremos mantener la sesión activa de Cloudflare)
-        for (const exp of expansions) {
-            await taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
-            await taskScrapeBoxes(page, { expansionName: exp.name, url: exp.url });
-            
-            // Guardar cookies entre iteraciones grandes por si se interrumpe
-            await saveCookies(page);
+            if (!expansions || expansions.length === 0) {
+                logger.error('No se encontraron expansiones válidas.');
+                return;
+            }
+
+            logger.info(`Total de expansiones a procesar: ${expansions.length}`);
+            for (const exp of expansions) {
+                await processExpansion(page, exp);
+            }
+        } else {
+            // Modo individual: procesar directamente con los datos del usuario
+            await processExpansion(page, singleExpansion);
         }
 
         logger.info('Todas las tareas finalizadas.');
-
     } catch (error) {
         logger.error(`Error crítico en la ejecución principal: ${error.message}`);
     } finally {
+        rl.close();
         if (browserInstance) {
             if (page) await saveCookies(page);
             await browserInstance.close();
@@ -58,11 +89,7 @@ process.on('unhandledRejection', (reason, promise) => {
 
 process.on('uncaughtException', (err) => {
     console.error('Uncaught Exception:', err);
-    // Give winston a moment to flush if needed, but console.error is sync
-    setTimeout(() => {
-        process.exit(1);
-    }, 100);
+    setTimeout(() => process.exit(1), 100);
 });
 
-// Ejecutar
 main();
