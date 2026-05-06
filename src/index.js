@@ -1,8 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
-const logger = require('./logger');
-const scraper = require('./scraper');
+const logger = require('./utils/logger');
+const { launchBrowser } = require('./browser/manager');
+const { saveCookies } = require('./browser/session');
+const taskGetExpansions = require('./scraper/tasks/expansions');
+const taskScrapeCards = require('./scraper/tasks/cards');
+const taskScrapeBoxes = require('./scraper/tasks/boxes');
 
 async function main() {
     logger.info('Iniciando Scraper de Rentabilidad de Cardmarket (puppeteer-real-browser)...');
@@ -11,12 +15,12 @@ async function main() {
     let page;
     
     try {
-        const result = await scraper.launchBrowser();
+        const result = await launchBrowser();
         browserInstance = result.browser;
         page = result.page;
         
         logger.info('Obteniendo lista de expansiones...');
-        const expansions = await scraper.taskGetExpansions(page);
+        const expansions = await taskGetExpansions(page);
         
         if (!expansions || expansions.length === 0) {
             logger.error('No se encontraron expansiones válidas o hubo un error al obtenerlas.');
@@ -27,11 +31,11 @@ async function main() {
 
         // Iterar secuencialmente (ya que no usamos cluster y queremos mantener la sesión activa de Cloudflare)
         for (const exp of expansions) {
-            await scraper.taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
-            await scraper.taskScrapeBoxes(page, { expansionName: exp.name });
+            await taskScrapeCards(page, { expansionName: exp.name, url: exp.url });
+            await taskScrapeBoxes(page, { expansionName: exp.name });
             
             // Guardar cookies entre iteraciones grandes por si se interrumpe
-            await scraper.saveCookies(page);
+            await saveCookies(page);
         }
 
         logger.info('Todas las tareas finalizadas.');
@@ -40,7 +44,7 @@ async function main() {
         logger.error(`Error crítico en la ejecución principal: ${error.message}`);
     } finally {
         if (browserInstance) {
-            if (page) await scraper.saveCookies(page);
+            if (page) await saveCookies(page);
             await browserInstance.close();
             logger.info('Navegador cerrado. Fin de la ejecución.');
         }

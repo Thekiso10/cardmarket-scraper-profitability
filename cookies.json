@@ -1,0 +1,30 @@
+[
+  {
+    "name": "cf_chl_rc_ni",
+    "value": "4",
+    "domain": "www.cardmarket.com",
+    "path": "/",
+    "expires": 1778066541,
+    "size": 13,
+    "httpOnly": false,
+    "secure": true,
+    "session": false,
+    "sameSite": "None",
+    "priority": "Medium",
+    "sourceScheme": "Secure",
+    "partitionKey": "https://cardmarket.com"
+  },
+  {
+    "name": "__cf_bm",
+    "value": "3iDvJVd4mTtCCaGrAmyryP8N5z.5uEVm0vciYBFaDoI-1778062959.0246143-1.0.1.1-96zSe3Gm3BtkdKCTevckXa8eq2Eway.rL.5nUKGMgWYzWKzZclcW34gGLqT1qm.KkswDfFryb1uRasnhLaFnLRdNyXK1jaD_QrXKrdUPsUIeJDAgLOfc.GpcD29M373S",
+    "domain": ".cardmarket.com",
+    "path": "/",
+    "expires": 1778064756.369035,
+    "size": 206,
+    "httpOnly": true,
+    "secure": true,
+    "session": false,
+    "priority": "Medium",
+    "sourceScheme": "Secure"
+  }
+]

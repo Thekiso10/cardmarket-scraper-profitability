@@ -20,7 +20,7 @@ const config = {
     DELAYS: {
         pageLoad: 6000,
         click: 500,
-        scroll: 2000,
+        scroll: 1500,
         requestInterval: 4000,
     },
 

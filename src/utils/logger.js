@@ -2,7 +2,7 @@ const winston = require('winston');
 const path = require('path');
 const fs = require('fs');
 
-const logDir = path.join(__dirname, '..', 'logs');
+const logDir = path.join(__dirname, '..', '..', 'logs');
 
 // Crear la carpeta de logs si no existe
 if (!fs.existsSync(logDir)) {

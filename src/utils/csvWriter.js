@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { createObjectCsvWriter } = require('csv-writer');
-const config = require('./config');
+const config = require('../config');
 const logger = require('./logger');
 
 // Asegurar que el directorio de salida existe
