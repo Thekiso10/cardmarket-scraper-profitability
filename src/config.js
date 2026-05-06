@@ -8,7 +8,10 @@ const config = {
     MAX_YEAR: 2022,
 
     // Array de nombres de colecciones a excluir
-    BAN_LIST: ['Secret Lair', 'Art Series', 'Oversized', 'Promos', 'Token', 'World Championship'],
+    BAN_LIST: ['Secret Lair', 'Art Series', 'Oversized', 'Promos', 'Token', 'World Championship', 'Commander', 'Eternal'],
+
+    // Array de nombres a excluir de la búsqueda de cajas (sub-colecciones sin booster boxes)
+    BOX_BAN_LIST: ['Extras', 'Tokens', 'Promos', 'Commander', 'Eternal', 'Source Material', 'Jumpstart', 'Starter', 'Beginner', 'Remastered', 'Playtest', 'Reprints', 'First-Place', 'Mystical Archive', 'Secret Lair', 'Art Series', 'Oversized', 'World Championship', 'Lunar New Year', 'Holiday'],
 
     // Directorio de salida para los CSV (agrupado por fecha de ejecución)
     OUTPUT_DIR: path.join(__dirname, '..', 'output', new Date().toISOString().slice(0, 10)),
@@ -24,9 +27,6 @@ const config = {
         requestInterval: 4000,
         timeout: 30000
     },
-
-    // Directorio de salida para los CSV (agrupado por fecha de ejecución)
-    OUTPUT_DIR: path.join(__dirname, '..', 'output', new Date().toISOString().slice(0, 10)),
 
     // Tramos de precio para el resumen de cartas (en euros)
     PRICE_TIERS: [

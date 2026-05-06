@@ -10,10 +10,11 @@ const csvWriter = require('../../utils/csvWriter');
 async function taskScrapeBoxes(page, data) {
     const { expansionName, url } = data;
 
-    // Solo las colecciones principales tienen cajas.
-    // Sub-colecciones (Extras, Tokens, Commander:, etc.) contienen ':' en el nombre.
-    if (expansionName.includes(':')) {
-        logger.info(`Saltando cajas de "${expansionName}" (sub-colección sin cajas).`);
+    // Filtrar sub-colecciones que no tienen cajas usando BOX_BAN_LIST
+    const nameLower = expansionName.toLowerCase();
+    const isBanned = config.BOX_BAN_LIST.some(banWord => nameLower.includes(banWord.toLowerCase()));
+    if (isBanned) {
+        logger.info(`Saltando cajas de "${expansionName}" (coincide con BOX_BAN_LIST).`);
         return;
     }
 
