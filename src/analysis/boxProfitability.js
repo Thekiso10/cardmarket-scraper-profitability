@@ -256,6 +256,24 @@ function mixedExpectedValue(mainValue, extraValue, extraChance) {
     return (mainValue * (1 - extraChance)) + (extraValue * extraChance);
 }
 
+function hashString(value) {
+    let hash = 2166136261;
+    for (const char of String(value)) {
+        hash ^= char.charCodeAt(0);
+        hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+}
+
+function createSeededRandom(seedText) {
+    let state = hashString(seedText) || 1;
+    return () => {
+        state = Math.imul(state ^ (state >>> 15), 1 | state);
+        state ^= state + Math.imul(state ^ (state >>> 7), 61 | state);
+        return ((state ^ (state >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
 function buildBoosterModel(boxType, mainPool, extrasPool, options = DEFAULTS) {
     const isCollector = boxType.toLowerCase().includes('collector');
     const boostersPerBox = isCollector ? options.collectorBoostersPerBox : options.playBoostersPerBox;
@@ -310,24 +328,24 @@ function buildBoosterModel(boxType, mainPool, extrasPool, options = DEFAULTS) {
     };
 }
 
-function pickRandom(cards) {
+function pickRandom(cards, random = Math.random) {
     if (!cards.length) return 0;
-    return cards[Math.floor(Math.random() * cards.length)].price;
+    return cards[Math.floor(random() * cards.length)].price;
 }
 
-function pickByRarity(pool, rarity) {
-    return pickRandom(pool.byRarity[rarity] || pool.all);
+function pickByRarity(pool, rarity, random = Math.random) {
+    return pickRandom(pool.byRarity[rarity] || pool.all, random);
 }
 
-function pickRareOrMythic(pool, mythicRate) {
-    const useMythic = Math.random() < mythicRate;
-    if (useMythic && pool.byRarity.Mythic?.length) return pickByRarity(pool, 'Mythic');
-    if (pool.byRarity.Rare?.length) return pickByRarity(pool, 'Rare');
-    return pickRandom(pool.all);
+function pickRareOrMythic(pool, mythicRate, random = Math.random) {
+    const useMythic = random() < mythicRate;
+    if (useMythic && pool.byRarity.Mythic?.length) return pickByRarity(pool, 'Mythic', random);
+    if (pool.byRarity.Rare?.length) return pickByRarity(pool, 'Rare', random);
+    return pickRandom(pool.all, random);
 }
 
-function pickMixed(mainPool, extrasPool, extraChance, pickFn) {
-    const useExtras = extrasPool.all.length && Math.random() < extraChance;
+function pickMixed(mainPool, extrasPool, extraChance, pickFn, random = Math.random) {
+    const useExtras = extrasPool.all.length && random() < extraChance;
     return pickFn(useExtras ? extrasPool : mainPool);
 }
 
@@ -335,6 +353,15 @@ function simulateBox(boxType, mainPool, extrasPool, boxPrice, options = DEFAULTS
     const isCollector = boxType.toLowerCase().includes('collector');
     const model = buildBoosterModel(boxType, mainPool, extrasPool, options);
     const runs = options.simulationRuns;
+    const seedText = [
+        boxType,
+        mainPool.all[0]?.expansion || 'unknown',
+        mainPool.all.length,
+        extrasPool.all.length,
+        boxPrice,
+        runs
+    ].join('|');
+    const random = createSeededRandom(seedText);
     const totals = [];
     const hitThreshold = options.hitThreshold;
     let boxesWithHit = 0;
@@ -348,17 +375,17 @@ function simulateBox(boxType, mainPool, extrasPool, boxPrice, options = DEFAULTS
             const cardValues = [];
             if (isCollector) {
                 const extraChance = extrasPool.all.length ? options.extraPoolChanceInCollectorSpecialSlots : 0;
-                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickRareOrMythic(pool, options.mythicRateInRareSlot)));
-                for (let i = 0; i < 4; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Uncommon')));
-                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Common')));
-                cardValues.push(pickByRarity(mainPool, 'Land'));
+                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickRareOrMythic(pool, options.mythicRateInRareSlot, random), random));
+                for (let i = 0; i < 4; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Uncommon', random), random));
+                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Common', random), random));
+                cardValues.push(pickByRarity(mainPool, 'Land', random));
             } else {
-                for (let i = 0; i < 7; i++) cardValues.push(pickByRarity(mainPool, 'Common'));
-                for (let i = 0; i < 3; i++) cardValues.push(pickByRarity(mainPool, 'Uncommon'));
-                cardValues.push(pickRareOrMythic(mainPool, options.mythicRateInRareSlot));
-                cardValues.push(pickByRarity(mainPool, 'Land'));
+                for (let i = 0; i < 7; i++) cardValues.push(pickByRarity(mainPool, 'Common', random));
+                for (let i = 0; i < 3; i++) cardValues.push(pickByRarity(mainPool, 'Uncommon', random));
+                cardValues.push(pickRareOrMythic(mainPool, options.mythicRateInRareSlot, random));
+                cardValues.push(pickByRarity(mainPool, 'Land', random));
                 const extraChance = extrasPool.all.length ? options.extraPoolChanceInPlayWildcardSlot : 0;
-                for (let i = 0; i < 2; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickRandom(pool.all)));
+                for (let i = 0; i < 2; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickRandom(pool.all, random), random));
             }
 
             if (cardValues.some(value => value >= hitThreshold)) hasHit = true;
@@ -379,6 +406,11 @@ function simulateBox(boxType, mainPool, extrasPool, boxPrice, options = DEFAULTS
 
 function formatEuro(value) {
     return `${value.toFixed(2)} €`;
+}
+
+function formatSignedEuro(value) {
+    const sign = value > 0 ? '+' : '';
+    return `${sign}${formatEuro(value)}`;
 }
 
 function formatPct(value) {
@@ -403,6 +435,29 @@ function summarizeTopCards(cards) {
     return topCards(cards)
         .map(card => `${card.name} (${formatEuro(card.price)})`)
         .join('; ');
+}
+
+function poolRows(pool) {
+    return Object.entries(pool.byRarity)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([rarity, cards]) => `| ${rarity} | ${cards.length} | ${formatEuro(average(cards))} |`);
+}
+
+function buildQuickRead(analysis) {
+    const priceGap = analysis.model.boxExpectedValue - analysis.boxPrice;
+    const priceGapPct = analysis.boxPrice > 0 ? Math.abs(priceGap / analysis.boxPrice) : 0;
+    const priceDirection = priceGap >= 0
+        ? `ofrece un margen esperado de ${formatSignedEuro(priceGap)} frente al precio medio`
+        : `queda ${formatEuro(Math.abs(priceGap))} por debajo del precio medio`;
+    const breakEvenText = priceGap >= 0
+        ? `El punto de equilibrio está en ${formatEuro(analysis.breakEvenBoxPrice)}, así que el precio actual entra en zona positiva.`
+        : `Para que la esperanza no sea negativa, la compra tendría que acercarse a ${formatEuro(analysis.breakEvenBoxPrice)} o menos (${formatPct(priceGapPct)} por debajo del precio actual).`;
+    const medianGap = analysis.simulation.median - analysis.boxPrice;
+    const medianText = medianGap >= 0
+        ? `La caja mediana de la simulación supera el coste por ${formatSignedEuro(medianGap)}.`
+        : `La caja mediana de la simulación se queda ${formatEuro(Math.abs(medianGap))} por debajo del coste.`;
+
+    return `${analysis.verdict}: el valor esperado ${priceDirection}. ${breakEvenText} ${medianText} La simulación recupera o supera el precio en ${formatPct(analysis.simulation.probabilityProfit)} de las cajas.`;
 }
 
 function classifyRoi(roi) {
@@ -487,6 +542,7 @@ function buildMarkdown(date, analyses, errors, options) {
         lines.push('- Las míticas del pool de extras se excluyen del valor esperado, ROI, simulación de recuperación y precio de equilibrio. Se muestran sólo como posibles hits excepcionales porque su frecuencia real no está documentada en los datos locales.');
     }
     lines.push(`- Simulación Monte Carlo: ${options.simulationRuns.toLocaleString('es-ES')} cajas por tipo; hit = carta de ${formatEuro(options.hitThreshold)} o más.`);
+    lines.push('- P10 y P90 son percentiles de la simulación: P10 es un escenario flojo donde el 10% de las cajas queda por debajo; P90 es un escenario fuerte donde el 90% queda por debajo y sólo el 10% queda por encima. El tramo P10-P90 resume el rango central del 80% de resultados simulados.');
     lines.push('');
     lines.push('> Nota: los JSON locales describen composición pero no colación exacta de comodines, extras, foil ni cartas serializadas. Por eso el ROI es conservador con las míticas extras y deja esos valores como información de suerte extrema.');
     lines.push('');
@@ -497,10 +553,10 @@ function buildMarkdown(date, analyses, errors, options) {
     lines.push('');
     lines.push('## Resumen ejecutivo');
     lines.push('');
-    lines.push('| Expansión | Caja | Precio | Valor esperado | Ganancia/Pérdida | ROI | Veredicto |');
-    lines.push('|---|---:|---:|---:|---:|---:|---|');
+    lines.push('| Expansión | Caja | Precio | Valor esperado | Ganancia/Pérdida | ROI | Prob. recuperación | Rango P10-P90 | Veredicto |');
+    lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---|');
     for (const analysis of analyses) {
-        lines.push(`| ${analysis.expansion} | ${analysis.boxType} | ${formatEuro(analysis.boxPrice)} | ${formatEuro(analysis.model.boxExpectedValue)} | ${formatEuro(analysis.expectedProfit)} | ${formatPct(analysis.roi)} | ${analysis.verdict} |`);
+        lines.push(`| ${analysis.expansion} | ${analysis.boxType} | ${formatEuro(analysis.boxPrice)} | ${formatEuro(analysis.model.boxExpectedValue)} | ${formatSignedEuro(analysis.expectedProfit)} | ${formatPct(analysis.roi)} | ${formatPct(analysis.simulation.probabilityProfit)} | ${formatEuro(analysis.simulation.p10)} - ${formatEuro(analysis.simulation.p90)} | ${analysis.verdict} |`);
     }
     lines.push('');
     lines.push('## Detalle por caja');
@@ -510,23 +566,53 @@ function buildMarkdown(date, analyses, errors, options) {
         const { simulation } = analysis;
         lines.push(`### ${analysis.expansion} - ${analysis.boxType}`);
         lines.push('');
-        lines.push(`- Precio medio de caja: ${formatEuro(analysis.boxPrice)} (${analysis.offers} ofertas analizadas).`);
-        lines.push(`- Valor esperado por sobre: ${formatEuro(analysis.model.boosterExpectedValue)}.`);
-        lines.push(`- Valor esperado por caja: ${formatEuro(analysis.model.boxExpectedValue)}.`);
-        lines.push(`- Ganancia/pérdida media por caja: ${formatEuro(analysis.expectedProfit)} (${formatPct(analysis.roi)} ROI).`);
-        lines.push(`- Simulación: mediana ${formatEuro(simulation.median)}, P10 ${formatEuro(simulation.p10)}, P90 ${formatEuro(simulation.p90)}, desviación ${formatEuro(simulation.stdev)}.`);
-        lines.push(`- Probabilidad simulada de recuperar o superar el precio de compra: ${formatPct(simulation.probabilityProfit)}.`);
-        lines.push(`- Probabilidad de abrir al menos una carta >= ${formatEuro(options.hitThreshold)}: ${formatPct(simulation.probabilityBoxWithHit)}.`);
-        lines.push(`- Precio máximo de compra para esperanza no negativa: ${formatEuro(analysis.breakEvenBoxPrice)}.`);
-        lines.push(`- Pool principal: ${summarizePool(analysis.mainPool)}.`);
-        lines.push(`- Pool extras usado en ROI: ${analysis.extrasRoiPool.all.length ? summarizePool(analysis.extrasRoiPool) : 'no encontrado o vacío tras excluir míticas; se calcula sin extras.'}`);
-        if (analysis.excludedExtraMythics.length > 0) {
-            lines.push(`- Míticas extras excluidas del ROI: ${analysis.excludedExtraMythics.length} cartas, media ${formatEuro(average(analysis.excludedExtraMythics))}, máximo ${formatEuro(Math.max(...analysis.excludedExtraMythics.map(card => card.price)))}.`);
-            lines.push(`- Hits excepcionales informativos: ${summarizeTopCards(analysis.excludedExtraMythics)}.`);
+        lines.push(`**Lectura rápida:** ${buildQuickRead(analysis)}`);
+        lines.push('');
+        lines.push('| Métrica | Resultado | Lectura |');
+        lines.push('|---|---:|---|');
+        lines.push(`| Precio medio de caja | ${formatEuro(analysis.boxPrice)} | Basado en ${analysis.offers} ofertas analizadas. |`);
+        lines.push(`| Valor esperado por sobre | ${formatEuro(analysis.model.boosterExpectedValue)} | Media teórica por sobre con los pools incluidos en ROI. |`);
+        lines.push(`| Valor esperado por caja | ${formatEuro(analysis.model.boxExpectedValue)} | Precio máximo razonable antes de entrar en esperanza negativa. |`);
+        lines.push(`| Ganancia/Pérdida esperada | ${formatSignedEuro(analysis.expectedProfit)} | ${formatPct(analysis.roi)} de ROI esperado frente al precio medio. |`);
+        lines.push(`| Prob. de recuperar precio | ${formatPct(simulation.probabilityProfit)} | Porcentaje de cajas simuladas que igualan o superan el coste. |`);
+        lines.push(`| Prob. de abrir >= ${formatEuro(options.hitThreshold)} | ${formatPct(simulation.probabilityBoxWithHit)} | Mide frecuencia de hits, no rentabilidad total. |`);
+        lines.push('');
+        lines.push('**Distribución simulada**');
+        lines.push('');
+        lines.push('| Métrica | Valor | Qué significa |');
+        lines.push('|---|---:|---|');
+        lines.push(`| P10 | ${formatEuro(simulation.p10)} | Escenario flojo: 10% de cajas quedan por debajo de este valor. |`);
+        lines.push(`| Mediana | ${formatEuro(simulation.median)} | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |`);
+        lines.push(`| P90 | ${formatEuro(simulation.p90)} | Escenario fuerte: sólo 10% de cajas superan este valor. |`);
+        lines.push(`| Desviación | ${formatEuro(simulation.stdev)} | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |`);
+        lines.push('');
+        lines.push('**Pools usados**');
+        lines.push('');
+        lines.push('| Pool principal | Cartas | Media |');
+        lines.push('|---|---:|---:|');
+        lines.push(...poolRows(analysis.mainPool));
+        lines.push('');
+        lines.push('| Pool extras incluido en ROI | Cartas | Media |');
+        lines.push('|---|---:|---:|');
+        if (analysis.extrasRoiPool.all.length) {
+            lines.push(...poolRows(analysis.extrasRoiPool));
         } else {
-            lines.push(`- Míticas extras excluidas del ROI: ninguna.`);
+            lines.push('| Sin extras | 0 | 0.00 € |');
         }
-        lines.push(`- Archivos: ${path.basename(analysis.mainFile)}${analysis.extrasFile ? `, ${path.basename(analysis.extrasFile)}` : ''}.`);
+        lines.push('');
+        if (analysis.excludedExtraMythics.length > 0) {
+            lines.push('**Hits excepcionales fuera del ROI**');
+            lines.push('');
+            lines.push(`Las míticas extras se muestran como información de potencial extremo, pero no entran en el ROI porque la frecuencia real no está documentada en los datos locales. Hay ${analysis.excludedExtraMythics.length} cartas excluidas, con media ${formatEuro(average(analysis.excludedExtraMythics))} y máximo ${formatEuro(Math.max(...analysis.excludedExtraMythics.map(card => card.price)))}.`);
+            lines.push('');
+            lines.push(`Top informativo: ${summarizeTopCards(analysis.excludedExtraMythics)}.`);
+        } else {
+            lines.push('**Hits excepcionales fuera del ROI:** no hay míticas extras excluidas.');
+        }
+        lines.push('');
+        lines.push('**Modelo y trazabilidad**');
+        lines.push('');
+        lines.push(`- Archivos usados: ${path.basename(analysis.mainFile)}${analysis.extrasFile ? `, ${path.basename(analysis.extrasFile)}` : ''}.`);
         for (const note of analysis.model.notes) lines.push(`- ${note}`);
         lines.push('');
     }
