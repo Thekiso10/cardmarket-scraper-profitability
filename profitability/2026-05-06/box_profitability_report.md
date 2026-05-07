@@ -6,7 +6,7 @@
 - Collector Booster Box: 12 sobres por caja.
 - Slot Rara/Mítica: 13.5% Mítica y 86.5% Rara.
 - Slots 13 y 14 de Play Booster: comodines por rareza real observada en los CSV; si hay extras, cada slot usa extras con 25% de probabilidad base.
-- Collector Booster: los tratamientos especiales se aproximan mezclando extras con 35% de peso cuando existe archivo de extras.
+- Collector Booster: se lee la estructura de slots del JSON local; los slots Booster Fun documentados usan el pool de extras como aproximación cuando existe archivo de extras.
 - Las míticas del pool de extras se excluyen del valor esperado, ROI, simulación de recuperación y precio de equilibrio. Se muestran sólo como posibles hits excepcionales porque su frecuencia real no está documentada en los datos locales.
 - Simulación Monte Carlo: 25.000 cajas por tipo; hit = carta de 5.00 € o más.
 - P10 y P90 son percentiles de la simulación: P10 es un escenario flojo donde el 10% de las cajas queda por debajo; P90 es un escenario fuerte donde el 90% queda por debajo y sólo el 10% queda por encima. El tramo P10-P90 resume el rango central del 80% de resultados simulados.
@@ -16,29 +16,29 @@
 ## Documentación local usada
 
 - Play Booster: 14 cartas jugables, mínimo 1 rara/mítica.
-- Collector Booster: 15 cartas jugables, 5 raras/míticas garantizadas.
+- Collector Booster: 15 cartas jugables, 5-6 raras/míticas según la estructura documentada.
 
 ## Resumen ejecutivo
 
 | Expansión | Caja | Precio | Valor esperado | Ganancia/Pérdida | ROI | Prob. recuperación | Rango P10-P90 | Veredicto |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Secretos de Strixhaven | Play Booster Box | 121.81 € | 66.98 € | -54.83 € | -45.0% | 0.3% | 48.30 € - 88.32 € | No viable con precio actual |
-| Secretos de Strixhaven | Collector Booster Box | 334.24 € | 87.82 € | -246.42 € | -73.7% | 0.0% | 67.91 € - 110.09 € | No viable con precio actual |
+| Secretos de Strixhaven | Collector Booster Box | 334.24 € | 65.91 € | -268.33 € | -80.3% | 0.0% | 51.98 € - 79.96 € | No viable con precio actual |
 | Teenage Mutant Ninja Turtles | Play Booster Box | 75.44 € | 50.77 € | -24.67 € | -32.7% | 6.4% | 32.05 € - 71.20 € | No viable con precio actual |
-| Teenage Mutant Ninja Turtles | Collector Booster Box | 284.22 € | 46.64 € | -237.58 € | -83.6% | 0.0% | 30.16 € - 65.88 € | No viable con precio actual |
+| Teenage Mutant Ninja Turtles | Collector Booster Box | 284.22 € | 51.15 € | -233.07 € | -82.0% | 0.0% | 40.99 € - 62.65 € | No viable con precio actual |
 | Lorwyn eclipsado | Play Booster Box | 116.59 € | 82.88 € | -33.71 € | -28.9% | 7.7% | 53.18 € - 112.87 € | No viable con precio actual |
 | Marvel's Spider-Man | Play Booster Box | 81.54 € | 424.25 € | +342.71 € | 420.3% | 82.7% | 40.84 € - 775.32 € | Alta viabilidad |
-| Marvel's Spider-Man | Collector Booster Box | 291.57 € | 1117.78 € | +826.21 € | 283.4% | 96.8% | 499.28 € - 1775.91 € | Alta viabilidad |
+| Marvel's Spider-Man | Collector Booster Box | 291.57 € | 1895.18 € | +1603.61 € | 550.0% | 99.8% | 1067.41 € - 2657.07 € | Alta viabilidad |
 | El Confín de la Eternidad | Play Booster Box | 156.04 € | 131.73 € | -24.31 € | -15.6% | 26.1% | 84.33 € - 183.59 € | No viable con precio actual |
-| El Confín de la Eternidad | Collector Booster Box | 447.46 € | 227.54 € | -219.92 € | -49.1% | 0.0% | 168.83 € - 299.60 € | No viable con precio actual |
+| El Confín de la Eternidad | Collector Booster Box | 447.46 € | 197.38 € | -250.08 € | -55.9% | 0.0% | 139.39 € - 254.23 € | No viable con precio actual |
 | FINAL FANTASY | Play Booster Box | 165.44 € | 91.39 € | -74.05 € | -44.8% | 1.3% | 54.68 € - 128.98 € | No viable con precio actual |
-| FINAL FANTASY | Collector Booster Box | 820.82 € | 91.17 € | -729.65 € | -88.9% | 0.0% | 59.14 € - 125.10 € | No viable con precio actual |
+| FINAL FANTASY | Collector Booster Box | 820.82 € | 80.55 € | -740.27 € | -90.2% | 0.0% | 69.07 € - 92.83 € | No viable con precio actual |
 | Aetherdrift | Play Booster Box | 89.54 € | 59.94 € | -29.60 € | -33.1% | 7.1% | 35.26 € - 85.09 € | No viable con precio actual |
-| Aetherdrift | Collector Booster Box | 201.04 € | 60.29 € | -140.75 € | -70.0% | 0.0% | 34.47 € - 87.85 € | No viable con precio actual |
+| Aetherdrift | Collector Booster Box | 201.04 € | 64.09 € | -136.95 € | -68.1% | 0.0% | 35.58 € - 92.02 € | No viable con precio actual |
 | Innistrad remasterizada | Play Booster Box | 172.60 € | 68.71 € | -103.89 € | -60.2% | 0.0% | 45.42 € - 95.60 € | No viable con precio actual |
-| Innistrad remasterizada | Collector Booster Box | 285.24 € | 67.33 € | -217.91 € | -76.4% | 0.0% | 46.40 € - 90.31 € | No viable con precio actual |
+| Innistrad remasterizada | Collector Booster Box | 285.24 € | 54.73 € | -230.51 € | -80.8% | 0.0% | 41.91 € - 70.03 € | No viable con precio actual |
 | Magic The Gathering Avatar The Last Airbender | Play Booster Box | 112.85 € | 378.12 € | +265.27 € | 235.1% | 66.9% | 56.55 € - 879.76 € | Alta viabilidad |
-| Magic The Gathering Avatar The Last Airbender | Collector Booster Box | 298.73 € | 944.85 € | +646.12 € | 216.3% | 90.6% | 318.00 € - 1767.72 € | Alta viabilidad |
+| Magic The Gathering Avatar The Last Airbender | Collector Booster Box | 298.73 € | 1567.63 € | +1268.90 € | 424.8% | 98.3% | 671.38 € - 2586.35 € | Alta viabilidad |
 
 ## Detalle por caja
 
@@ -92,25 +92,25 @@ Top informativo: Emérito de la ideación // Recuerdo ancestral (V.1) (3500.00 �
 
 ### Secretos de Strixhaven - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 246.42 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 87.82 € o menos (73.7% por debajo del precio actual). La caja mediana de la simulación se queda 247.79 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 268.33 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 65.91 € o menos (80.3% por debajo del precio actual). La caja mediana de la simulación se queda 269.18 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 334.24 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 7.32 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 87.82 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -246.42 € | -73.7% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 5.49 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 65.91 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -268.33 € | -80.3% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 94.4% | Mide frecuencia de hits, no rentabilidad total. |
+| Prob. de abrir >= 5.00 € | 91.0% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 67.91 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 86.45 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 110.09 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 16.64 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 51.98 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 65.06 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 79.96 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 11.03 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -135,8 +135,10 @@ Top informativo: Emérito de la ideación // Recuerdo ancestral (V.1) (3500.00 �
 **Modelo y trazabilidad**
 
 - Archivos usados: secretos_de_strixhaven_cards.csv, secretos_de_strixhaven__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### Teenage Mutant Ninja Turtles - Play Booster Box
 
@@ -191,25 +193,25 @@ Top informativo: Donatello, mecánico mutante (V.2) (5900.00 €); Michelangelo,
 
 ### Teenage Mutant Ninja Turtles - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 237.58 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 46.64 € o menos (83.6% por debajo del precio actual). La caja mediana de la simulación se queda 239.55 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 233.07 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 51.15 € o menos (82.0% por debajo del precio actual). La caja mediana de la simulación se queda 232.97 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 284.22 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 3.89 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 46.64 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -237.58 € | -83.6% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 4.26 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 51.15 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -233.07 € | -82.0% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 66.7% | Mide frecuencia de hits, no rentabilidad total. |
+| Prob. de abrir >= 5.00 € | 67.2% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 30.16 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 44.67 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 65.88 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 14.09 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 40.99 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 51.25 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 62.65 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 8.37 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -237,8 +239,10 @@ Top informativo: Donatello, mecánico mutante (V.2) (5900.00 €); Michelangelo,
 **Modelo y trazabilidad**
 
 - Archivos usados: teenage_mutant_ninja_turtles_cards.csv, teenage_mutant_ninja_turtles__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### Lorwyn eclipsado - Play Booster Box
 
@@ -340,25 +344,25 @@ Top informativo: La Gema del Alma (V.1) (35000.00 €); La Gema del Alma (V.2) (
 
 ### Marvel's Spider-Man - Collector Booster Box
 
-**Lectura rápida:** Alta viabilidad: el valor esperado ofrece un margen esperado de +826.21 € frente al precio medio. El punto de equilibrio está en 1117.78 €, así que el precio actual entra en zona positiva. La caja mediana de la simulación supera el coste por +790.38 €. La simulación recupera o supera el precio en 96.8% de las cajas.
+**Lectura rápida:** Alta viabilidad: el valor esperado ofrece un margen esperado de +1603.61 € frente al precio medio. El punto de equilibrio está en 1895.18 €, así que el precio actual entra en zona positiva. La caja mediana de la simulación supera el coste por +1500.76 €. La simulación recupera o supera el precio en 99.8% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 291.57 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 93.15 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 1117.78 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | +826.21 € | 283.4% de ROI esperado frente al precio medio. |
-| Prob. de recuperar precio | 96.8% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 99.9% | Mide frecuencia de hits, no rentabilidad total. |
+| Valor esperado por sobre | 157.93 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 1895.18 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | +1603.61 € | 550.0% de ROI esperado frente al precio medio. |
+| Prob. de recuperar precio | 99.8% | Porcentaje de cajas simuladas que igualan o superan el coste. |
+| Prob. de abrir >= 5.00 € | 100.0% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 499.28 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 1081.95 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 1775.91 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 491.64 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 1067.41 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 1792.33 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 2657.07 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 620.55 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -384,8 +388,10 @@ Top informativo: La Gema del Alma (V.1) (35000.00 €); La Gema del Alma (V.2) (
 **Modelo y trazabilidad**
 
 - Archivos usados: marvel_s_spider_man_cards.csv, marvel_s_spider_man__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### El Confín de la Eternidad - Play Booster Box
 
@@ -438,14 +444,14 @@ Top informativo: Sothera, el supervacío (V.2) (960.00 €); Escultista de arras
 
 ### El Confín de la Eternidad - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 219.92 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 227.54 € o menos (49.1% por debajo del precio actual). La caja mediana de la simulación se queda 218.38 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 250.08 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 197.38 € o menos (55.9% por debajo del precio actual). La caja mediana de la simulación se queda 253.82 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 447.46 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 18.96 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 227.54 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -219.92 € | -49.1% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 16.45 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 197.38 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -250.08 € | -55.9% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
 | Prob. de abrir >= 5.00 € | 100.0% | Mide frecuencia de hits, no rentabilidad total. |
 
@@ -453,10 +459,10 @@ Top informativo: Sothera, el supervacío (V.2) (960.00 €); Escultista de arras
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 168.83 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 229.08 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 299.60 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 51.82 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 139.39 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 193.64 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 254.23 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 44.08 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -482,8 +488,10 @@ Top informativo: Sothera, el supervacío (V.2) (960.00 €); Escultista de arras
 **Modelo y trazabilidad**
 
 - Archivos usados: el_conf_n_de_la_eternidad_cards.csv, el_conf_n_de_la_eternidad__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### FINAL FANTASY - Play Booster Box
 
@@ -537,25 +545,25 @@ Top informativo: Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel (V.2) 
 
 ### FINAL FANTASY - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 729.65 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 91.17 € o menos (88.9% por debajo del precio actual). La caja mediana de la simulación se queda 732.85 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 740.27 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 80.55 € o menos (90.2% por debajo del precio actual). La caja mediana de la simulación se queda 740.68 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 820.82 € | Basado en 6 ofertas analizadas. |
-| Valor esperado por sobre | 7.60 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 91.17 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -729.65 € | -88.9% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 6.71 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 80.55 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -740.27 € | -90.2% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 94.2% | Mide frecuencia de hits, no rentabilidad total. |
+| Prob. de abrir >= 5.00 € | 41.3% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 59.14 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 87.97 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 125.10 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 25.91 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 69.07 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 80.14 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 92.83 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 9.28 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -582,8 +590,10 @@ Top informativo: Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel (V.2) 
 **Modelo y trazabilidad**
 
 - Archivos usados: final_fantasy_cards.csv, magic_the_gathering_final_fantasy_extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### Aetherdrift - Play Booster Box
 
@@ -637,25 +647,25 @@ Top informativo: La Eterchispa (1600.00 €); Loto brillante (V.3) (50.00 €); 
 
 ### Aetherdrift - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 140.75 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 60.29 € o menos (70.0% por debajo del precio actual). La caja mediana de la simulación se queda 141.85 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 136.95 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 64.09 € o menos (68.1% por debajo del precio actual). La caja mediana de la simulación se queda 139.95 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 201.04 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 5.02 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 60.29 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -140.75 € | -70.0% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 5.34 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 64.09 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -136.95 € | -68.1% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 99.6% | Mide frecuencia de hits, no rentabilidad total. |
+| Prob. de abrir >= 5.00 € | 99.4% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 34.47 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 59.19 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 87.85 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 20.88 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 35.58 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 61.09 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 92.02 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 22.78 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -682,8 +692,10 @@ Top informativo: La Eterchispa (1600.00 €); Loto brillante (V.3) (50.00 €); 
 **Modelo y trazabilidad**
 
 - Archivos usados: aetherdrift_cards.csv, aetherdrift__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### Innistrad remasterizada - Play Booster Box
 
@@ -737,25 +749,25 @@ Top informativo: Edgar Markov (V.3) (1999.99 €); Avacyn, ángel de la esperanz
 
 ### Innistrad remasterizada - Collector Booster Box
 
-**Lectura rápida:** No viable con precio actual: el valor esperado queda 217.91 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 67.33 € o menos (76.4% por debajo del precio actual). La caja mediana de la simulación se queda 219.58 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
+**Lectura rápida:** No viable con precio actual: el valor esperado queda 230.51 € por debajo del precio medio. Para que la esperanza no sea negativa, la compra tendría que acercarse a 54.73 € o menos (80.8% por debajo del precio actual). La caja mediana de la simulación se queda 230.75 € por debajo del coste. La simulación recupera o supera el precio en 0.0% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 285.24 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 5.61 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 67.33 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | -217.91 € | -76.4% de ROI esperado frente al precio medio. |
+| Valor esperado por sobre | 4.56 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 54.73 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | -230.51 € | -80.8% de ROI esperado frente al precio medio. |
 | Prob. de recuperar precio | 0.0% | Porcentaje de cajas simuladas que igualan o superan el coste. |
-| Prob. de abrir >= 5.00 € | 85.9% | Mide frecuencia de hits, no rentabilidad total. |
+| Prob. de abrir >= 5.00 € | 94.7% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 46.40 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 65.66 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 90.31 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 17.06 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 41.91 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 54.49 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 70.03 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 11.09 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -782,8 +794,10 @@ Top informativo: Edgar Markov (V.3) (1999.99 €); Avacyn, ángel de la esperanz
 **Modelo y trazabilidad**
 
 - Archivos usados: innistrad_remasterizada_cards.csv, innistrad_remastered_extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 
 ### Magic The Gathering Avatar The Last Airbender - Play Booster Box
 
@@ -836,25 +850,25 @@ Top informativo: Avatar Aang // Aang, maestro de los elementos (V.2) (3000.00 �
 
 ### Magic The Gathering Avatar The Last Airbender - Collector Booster Box
 
-**Lectura rápida:** Alta viabilidad: el valor esperado ofrece un margen esperado de +646.12 € frente al precio medio. El punto de equilibrio está en 944.85 €, así que el precio actual entra en zona positiva. La caja mediana de la simulación supera el coste por +582.68 €. La simulación recupera o supera el precio en 90.6% de las cajas.
+**Lectura rápida:** Alta viabilidad: el valor esperado ofrece un margen esperado de +1268.90 € frente al precio medio. El punto de equilibrio está en 1567.63 €, así que el precio actual entra en zona positiva. La caja mediana de la simulación supera el coste por +1225.12 €. La simulación recupera o supera el precio en 98.3% de las cajas.
 
 | Métrica | Resultado | Lectura |
 |---|---:|---|
 | Precio medio de caja | 298.73 € | Basado en 20 ofertas analizadas. |
-| Valor esperado por sobre | 78.74 € | Media teórica por sobre con los pools incluidos en ROI. |
-| Valor esperado por caja | 944.85 € | Precio máximo razonable antes de entrar en esperanza negativa. |
-| Ganancia/Pérdida esperada | +646.12 € | 216.3% de ROI esperado frente al precio medio. |
-| Prob. de recuperar precio | 90.6% | Porcentaje de cajas simuladas que igualan o superan el coste. |
+| Valor esperado por sobre | 130.64 € | Media teórica por sobre con los pools incluidos en ROI. |
+| Valor esperado por caja | 1567.63 € | Precio máximo razonable antes de entrar en esperanza negativa. |
+| Ganancia/Pérdida esperada | +1268.90 € | 424.8% de ROI esperado frente al precio medio. |
+| Prob. de recuperar precio | 98.3% | Porcentaje de cajas simuladas que igualan o superan el coste. |
 | Prob. de abrir >= 5.00 € | 100.0% | Mide frecuencia de hits, no rentabilidad total. |
 
 **Distribución simulada**
 
 | Métrica | Valor | Qué significa |
 |---|---:|---|
-| P10 | 318.00 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
-| Mediana | 881.41 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
-| P90 | 1767.72 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
-| Desviación | 603.09 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
+| P10 | 671.38 € | Escenario flojo: 10% de cajas quedan por debajo de este valor. |
+| Mediana | 1523.85 € | Resultado central: la mitad de las cajas queda por debajo y la otra mitad por encima. |
+| P90 | 2586.35 € | Escenario fuerte: sólo 10% de cajas superan este valor. |
+| Desviación | 736.09 € | Volatilidad estimada: cuanto mayor, más dispersos son los resultados. |
 
 **Pools usados**
 
@@ -880,6 +894,8 @@ Top informativo: Avatar Aang // Aang, maestro de los elementos (V.2) (3000.00 �
 **Modelo y trazabilidad**
 
 - Archivos usados: magic_the_gathering_avatar_the_last_airbender_cards.csv, avatar__the_last_airbender__extras_cards.csv.
-- Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.
-- Los tratamientos especiales se modelan mezclando pool principal y extras con 35% de peso de extras cuando existe archivo de extras.
+- Collector: 5 Común, 4 Infrecuente, 1 Tierra, 5 Rara/Mítica por sobre según documentación local de slots.
+- Booster Fun documentado: 6 slots por sobre (5 Rara/Mítica y 1 Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.
+- Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.
+- Slots Rara/Mítica garantizados: 5.
 

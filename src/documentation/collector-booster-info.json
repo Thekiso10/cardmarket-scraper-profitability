@@ -2,34 +2,309 @@
   "tipo_sobre": "Collector Booster",
   "nombre_alternativo": "Sobre de Coleccionista",
   "total_cartas_jugables": 15,
-  "composicion_garantizada_por_rareza": {
-    "Rara_o_Mítica": 5,
-    "Infrecuente": 4,
-    "Común": 5,
-    "Tierra_básica": 1
+  "carta_no_jugable": {
+    "descripcion": "Ficha foil de doble cara o carta de arte",
+    "es_jugable": false
   },
-  "propiedades_del_sobre": {
-    "cartas_foil": "10-13 cartas garantizadas",
-    "todos_los_tratamientos_especiales_disponibles": [
-      "Arte extendido (Extended Art)",
-      "Sin bordes (Borderless)",
-      "Foil grabado (Etched Foil)",
-      "Foil con textura (Textured Foil)",
-      "Marco retro (Retro Frame)",
-      "Showcase de la colección",
-      "Cartas serializadas (solo algunas cartas headliner)"
-    ],
-    "posibilidad_la_lista_o_special_guests": "Suele incluir un slot dedicado a cartas de La Lista o Special Guests, con rareza Rara/Mítica",
-    "probabilidad_cartas_serializadas": "Extremadamente baja (<1%), generalmente restringida a una o unas pocas cartas headliner de la colección"
-  },
+  "slots": [
+    {
+      "posicion": "1-5",
+      "rareza": "Común",
+      "cantidad": 5,
+      "foil": true,
+      "tratamientos_posibles": [
+        "Foil tradicional",
+        "Marco showcase",
+        "Marco retro",
+        "Sin bordes"
+      ],
+      "probabilidad_variante": null
+    },
+    {
+      "posicion": "6-9",
+      "rareza": "Infrecuente",
+      "cantidad": 4,
+      "foil": true,
+      "tratamientos_posibles": [
+        "Foil tradicional",
+        "Marco showcase",
+        "Marco retro",
+        "Sin bordes",
+        "Foil grabado"
+      ],
+      "probabilidad_variante": null
+    },
+    {
+      "posicion": "10",
+      "rareza": "Tierra básica",
+      "cantidad": 1,
+      "foil": true,
+      "descripcion_visual": "Habitualmente full art, foil y/o sin bordes"
+    },
+    {
+      "posicion": "11",
+      "nombre": "Rara/Mítica foil",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "foil": true,
+      "probabilidad_interna_mitica": "~13.5%",
+      "tratamientos_posibles": [
+        "Foil tradicional",
+        "Arte extendido",
+        "Sin bordes",
+        "Showcase",
+        "Retro frame"
+      ]
+    },
+    {
+      "posicion": "12",
+      "nombre": "Rara/Mítica especial no foil",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "foil": false,
+      "tratamientos_posibles": [
+        "Arte extendido",
+        "Sin bordes",
+        "Showcase"
+      ],
+      "descripcion": "Normalmente dedicada a versiones Booster Fun o Extended Art"
+    },
+    {
+      "posicion": "13",
+      "nombre": "Rara/Mítica Booster Fun",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "foil": false,
+      "tratamientos_posibles": [
+        "Showcase",
+        "Borderless",
+        "Retro frame",
+        "Cartas Commander exclusivas"
+      ],
+      "probabilidad_variante": {
+        "tipo": "Carta serializada",
+        "probabilidad": "<1%",
+        "descripcion": "Algunas colecciones sustituyen este slot por una carta serializada especial."
+      }
+    },
+    {
+      "posicion": "14",
+      "nombre": "Rara/Mítica Booster Fun foil",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "foil": true,
+      "tratamientos_posibles": [
+        "Foil tradicional",
+        "Foil grabado",
+        "Foil texturizado",
+        "Showcase",
+        "Borderless",
+        "Retro frame"
+      ],
+      "probabilidad_variante": {
+        "tipo": "Tratamiento premium exclusivo",
+        "probabilidad": "~3%",
+        "descripcion": "Puede contener tratamientos exclusivos de Collector Booster."
+      }
+    },
+    {
+      "posicion": "15",
+      "nombre": "Slot flexible Rara/Mítica",
+      "rareza": "Rara o Mítica",
+      "cantidad": 1,
+      "foil": "Variable",
+      "descripcion": "Último slot premium reservado para variantes especiales, Commander cards, Special Guests o tratamientos exclusivos.",
+      "probabilidad_variante": {
+        "tipo": "Special Guests / The List",
+        "probabilidad": "Dependiente de la colección",
+        "descripcion": "Algunas expansiones modernas sustituyen este slot por cartas Special Guests o reimpresiones especiales."
+      }
+    }
+  ],
   "resumen_probabilidades_sobre": {
     "minimo_rares_o_miticas": 5,
-    "nota": "Las 5 cartas de rareza Rara o Mítica son la base. Pueden existir rares extra si el slot de La Lista/Special Guest trae rareza Rara/Mítica o si alguna otra rareza se mejora puntualmente.",
-    "probabilidad_mitica_en_slot_raro": "~13.5% por cada uno de los 5 slots (se espera encontrar una media de 0,68 míticas base, redondeando de manera práctica entre 0 y 2 míticas por sobre en la mayoría de los casos)"
+    "maximo_rares_o_miticas": 6,
+    "probabilidad_mitica_por_slot_raro": "~13.5%",
+    "media_miticas_por_sobre": "~0.68 - 1.2",
+    "cartas_foil_totales": "12-13 garantizadas",
+    "cartas_con_tratamiento_especial": "6 o más garantizadas",
+    "probabilidad_serializada": "<1%",
+    "nota": "La composición exacta cambia ligeramente según la colección, pero la estructura moderna de Collector Booster mantiene 5 slots Rara/Mítica garantizados."
   },
-  "slot_especial_tierra": {
-    "rareza": "Tierra básica",
-    "caracteristicas": "Siempre con tratamiento premium (sin bordes, foil de arte completo, etc.)"
+  "evaluacion_manual": {
+    "objetivo": "Información útil para revisar manualmente Collector Booster sin incorporarla directamente al ROI automático cuando no existan probabilidades o precios separados por tratamiento.",
+    "estructura_resumida": [
+      {
+        "cantidad": 5,
+        "tipo": "Rara o Mítica",
+        "nota": "Slots jugables de mayor impacto económico. El modelo automático los valora por rareza y aproxima los slots premium con el pool de extras cuando existe."
+      },
+      {
+        "cantidad": 4,
+        "tipo": "Infrecuente"
+      },
+      {
+        "cantidad": 5,
+        "tipo": "Común"
+      },
+      {
+        "cantidad": 1,
+        "tipo": "Tierra"
+      },
+      {
+        "cantidad": 1,
+        "tipo": "Ficha de doble cara",
+        "jugable": false,
+        "nota": "Carta no jugable, excluida de draft y del cálculo de valor esperado."
+      }
+    ],
+    "senales_de_potencial": {
+      "foil_tradicional": "12-13 cartas del sobre son Traditional Foil.",
+      "booster_fun": "6 cartas tienen marco o tratamiento Booster Fun.",
+      "tratamiento_exclusivo_collector": "Aproximadamente 3% de los boosters incluyen un tratamiento especial exclusivo de Collector Booster.",
+      "uso_recomendado": "Usar estas señales para revisar manualmente el upside de una colección, especialmente si los CSV separan versiones foil, etched, showcase, borderless, retro o extended art."
+    },
+    "limitaciones_para_roi_automatico": [
+      "No se aplica automáticamente el valor premium de foil si el CSV no separa precio foil y no foil.",
+      "El tratamiento exclusivo de Collector Booster del 3% no se incorpora al ROI sin un pool específico de cartas elegibles y precios representativos.",
+      "Si una colección tiene odds oficiales por slot, conviene documentarlas por expansión antes de ajustar el modelo."
+    ]
   },
-  "estructura_no_lineal": "Los slots no siguen un orden de rareza fijo como en el Play Booster. Todas las posiciones pueden incluir los tratamientos especiales mencionados."
+  "booster_fun_slots": [
+    {
+      "tipo": "Showcase",
+      "descripcion": "Marco temático de la colección",
+      "rarezas_posibles": [
+        "Infrecuente",
+        "Rara",
+        "Mítica"
+      ],
+      "foil": true
+    },
+    {
+      "tipo": "Borderless",
+      "descripcion": "Carta sin bordes",
+      "rarezas_posibles": [
+        "Rara",
+        "Mítica"
+      ],
+      "foil": true
+    },
+    {
+      "tipo": "Extended Art",
+      "descripcion": "Arte extendido",
+      "rarezas_posibles": [
+        "Rara",
+        "Mítica"
+      ],
+      "foil": false
+    },
+    {
+      "tipo": "Retro Frame",
+      "descripcion": "Marco retro clásico",
+      "rarezas_posibles": [
+        "Infrecuente",
+        "Rara",
+        "Mítica"
+      ],
+      "foil": true
+    },
+    {
+      "tipo": "Textured Foil",
+      "descripcion": "Foil texturizado exclusivo",
+      "rarezas_posibles": [
+        "Mítica"
+      ],
+      "foil": true,
+      "probabilidad": "~1-3% dependiendo del set"
+    },
+    {
+      "tipo": "Etched Foil",
+      "descripcion": "Foil grabado",
+      "rarezas_posibles": [
+        "Infrecuente",
+        "Rara",
+        "Mítica"
+      ],
+      "foil": true
+    }
+  ],
+  "distribucion_booster_fun_aproximada": {
+    "slots_totales_booster_fun": 6,
+    "detalle": [
+      {
+        "slot": "Booster Fun común/infrecuente",
+        "cantidad": 1,
+        "rareza": [
+          "Común",
+          "Infrecuente"
+        ],
+        "probabilidad": "100%"
+      },
+      {
+        "slot": "Rara/Mítica Booster Fun no foil",
+        "cantidad": 2,
+        "rareza": [
+          "Rara",
+          "Mítica"
+        ],
+        "probabilidad_mitica": "~13-18%"
+      },
+      {
+        "slot": "Rara/Mítica Booster Fun foil",
+        "cantidad": 1,
+        "rareza": [
+          "Rara",
+          "Mítica"
+        ],
+        "foil": true,
+        "probabilidad_mitica": "~13-18%"
+      },
+      {
+        "slot": "Commander/Ancillary Booster Fun",
+        "cantidad": 1,
+        "rareza": [
+          "Rara",
+          "Mítica"
+        ],
+        "probabilidad": "Variable según colección"
+      },
+      {
+        "slot": "Tratamiento premium exclusivo",
+        "cantidad": 1,
+        "rareza": [
+          "Rara",
+          "Mítica"
+        ],
+        "tipos": [
+          "Textured Foil",
+          "Galaxy Foil",
+          "Serialized",
+          "Double Rainbow"
+        ],
+        "probabilidad": "~3% o menos",
+        "nota_roi": "Se documenta como potencial manual. No se suma como jackpot automático sin un pool específico de cartas elegibles y precios representativos."
+      }
+    ],
+    "uso_en_modelo": "Si existe archivo de extras, el modelo puede usarlo como aproximación del pool Booster Fun garantizado. Los tratamientos premium exclusivos de muy baja frecuencia permanecen fuera del ROI salvo datos específicos."
+  },
+  "tratamientos_especiales_disponibles": [
+    "Arte extendido (Extended Art)",
+    "Sin bordes (Borderless)",
+    "Showcase",
+    "Marco retro (Retro Frame)",
+    "Foil grabado (Etched Foil)",
+    "Foil texturizado (Textured Foil)",
+    "Double Rainbow Foil",
+    "Cartas serializadas"
+  ],
+  "estructura_general": {
+    "orden_flexible": true,
+    "descripcion": "Los Collector Boosters no siguen una secuencia estricta de rarezas como los Play Boosters. Los slots están diseñados alrededor de tratamientos premium y variantes Booster Fun."
+  },
+  "fuentes_base": [
+    "MTG Wiki - Collector Booster",
+    "Magic.Wizards.com - Product Overviews y Collector Booster Contents",
+    "Artículos oficiales de colecciones como Theros Beyond Death, Tarkir Dragonstorm y Assassin's Creed"
+  ]
 }

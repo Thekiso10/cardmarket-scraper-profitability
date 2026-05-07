@@ -9,7 +9,6 @@ const DEFAULTS = {
     collectorBoostersPerBox: 12,
     mythicRateInRareSlot: 0.135,
     extraPoolChanceInPlayWildcardSlot: 0.25,
-    extraPoolChanceInCollectorSpecialSlots: 0.35,
     excludeExtraMythicsFromRoi: true,
     hitThreshold: 5,
     simulationRuns: 25000
@@ -28,6 +27,7 @@ const RARITY_ALIASES = {
     'mítica': 'Mythic',
     land: 'Land',
     tierra: 'Land',
+    'tierra basica': 'Land',
     'tierra básica': 'Land'
 };
 
@@ -256,6 +256,103 @@ function mixedExpectedValue(mainValue, extraValue, extraChance) {
     return (mainValue * (1 - extraChance)) + (extraValue * extraChance);
 }
 
+function parseSlotPosition(slot) {
+    const raw = String(slot.posicion || '').trim();
+    const first = raw.split('-')[0];
+    const parsed = Number.parseInt(first, 10);
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function normalizeCollectorSlot(slot) {
+    const rarity = normalizeRarity(String(slot.rareza || '').replace(/\s+o\s+/i, ' o '));
+    const rawRarity = normalizeText(slot.rareza);
+    const isRareOrMythic = rawRarity.includes('rara') && rawRarity.includes('mitica');
+    const position = parseSlotPosition(slot);
+
+    return {
+        name: slot.nombre || `Slot ${slot.posicion}`,
+        position,
+        quantity: Number(slot.cantidad) || 1,
+        rarity,
+        isRareOrMythic,
+        useExtras: isRareOrMythic && position !== 11
+    };
+}
+
+function getCollectorSlotModel() {
+    const docs = readDocumentation();
+    const collectorSlots = docs.collector.slots
+        .filter(slot => slot.cantidad)
+        .map(normalizeCollectorSlot);
+    const boosterFunCounts = getCollectorBoosterFunCounts(docs.collector);
+    let rareMythicBoosterFunLeft = boosterFunCounts.rareMythic;
+    let commonUncommonBoosterFunLeft = boosterFunCounts.commonUncommon;
+
+    return collectorSlots
+        .sort((a, b) => a.position - b.position)
+        .map(slot => {
+            if (slot.isRareOrMythic && rareMythicBoosterFunLeft > 0) {
+                const boosterFunQuantity = Math.min(slot.quantity, rareMythicBoosterFunLeft);
+                rareMythicBoosterFunLeft -= boosterFunQuantity;
+                return { ...slot, boosterFunQuantity };
+            }
+
+            if ((slot.rarity === 'Common' || slot.rarity === 'Uncommon') && commonUncommonBoosterFunLeft > 0) {
+                const boosterFunQuantity = Math.min(slot.quantity, commonUncommonBoosterFunLeft);
+                commonUncommonBoosterFunLeft -= boosterFunQuantity;
+                return { ...slot, boosterFunQuantity };
+            }
+
+            return { ...slot, boosterFunQuantity: 0 };
+        });
+}
+
+function getCollectorBoosterFunCounts(collectorDocs) {
+    const distribution = collectorDocs.distribucion_booster_fun_aproximada?.detalle || [];
+    return distribution.reduce((counts, item) => {
+        const rarities = item.rareza || [];
+        const normalizedRarities = rarities.map(normalizeRarity);
+        const quantity = Number(item.cantidad) || 0;
+        if (normalizedRarities.includes('Rare') || normalizedRarities.includes('Mythic')) {
+            counts.rareMythic += quantity;
+        } else if (normalizedRarities.includes('Common') || normalizedRarities.includes('Uncommon')) {
+            counts.commonUncommon += quantity;
+        }
+        return counts;
+    }, { rareMythic: 0, commonUncommon: 0 });
+}
+
+function displayRarity(rarity) {
+    return {
+        Common: 'Común',
+        Uncommon: 'Infrecuente',
+        Rare: 'Rara',
+        Mythic: 'Mítica',
+        Land: 'Tierra'
+    }[rarity] || rarity;
+}
+
+function summarizeCollectorSlots(slots) {
+    const totals = {};
+    for (const slot of slots) {
+        const key = slot.isRareOrMythic ? 'Rara/Mítica' : displayRarity(slot.rarity);
+        totals[key] = (totals[key] || 0) + slot.quantity;
+    }
+    return Object.entries(totals)
+        .map(([rarity, quantity]) => `${quantity} ${rarity}`)
+        .join(', ');
+}
+
+function summarizeCollectorBoosterFunSlots(slots) {
+    const rareMythic = slots
+        .filter(slot => slot.isRareOrMythic)
+        .reduce((sum, slot) => sum + slot.boosterFunQuantity, 0);
+    const commonUncommon = slots
+        .filter(slot => slot.rarity === 'Common' || slot.rarity === 'Uncommon')
+        .reduce((sum, slot) => sum + slot.boosterFunQuantity, 0);
+    return { rareMythic, commonUncommon, total: rareMythic + commonUncommon };
+}
+
 function hashString(value) {
     let hash = 2166136261;
     for (const char of String(value)) {
@@ -281,25 +378,40 @@ function buildBoosterModel(boxType, mainPool, extrasPool, options = DEFAULTS) {
     const extraAvailable = extrasPool.all.length > 0;
 
     if (isCollector) {
-        const extraChance = extraAvailable ? options.extraPoolChanceInCollectorSpecialSlots : 0;
-        const common = mixedExpectedValue(rarityExpectedValue(mainPool, 'Common'), rarityExpectedValue(extraPool, 'Common'), extraChance);
-        const uncommon = mixedExpectedValue(rarityExpectedValue(mainPool, 'Uncommon'), rarityExpectedValue(extraPool, 'Uncommon'), extraChance);
-        const rareMythic = mixedExpectedValue(
-            rareOrMythicExpectedValue(mainPool, options.mythicRateInRareSlot),
-            rareOrMythicExpectedValue(extraPool, options.mythicRateInRareSlot),
-            extraChance
-        );
-        const land = rarityExpectedValue(mainPool, 'Land');
-        const boosterExpectedValue = (5 * common) + (4 * uncommon) + (5 * rareMythic) + land;
+        const collectorSlots = getCollectorSlotModel();
+        const boosterExpectedValue = collectorSlots.reduce((sum, slot) => {
+            if (slot.isRareOrMythic) {
+                const mainValue = rareOrMythicExpectedValue(mainPool, options.mythicRateInRareSlot);
+                const extraValue = rareOrMythicExpectedValue(extraPool, options.mythicRateInRareSlot);
+                const boosterFunQuantity = extraAvailable ? slot.boosterFunQuantity : 0;
+                const regularQuantity = slot.quantity - boosterFunQuantity;
+                return sum + (regularQuantity * mainValue) + (boosterFunQuantity * extraValue);
+            }
+
+            const mainValue = rarityExpectedValue(mainPool, slot.rarity);
+            const extraValue = rarityExpectedValue(extraPool, slot.rarity);
+            const boosterFunQuantity = extraAvailable ? slot.boosterFunQuantity : 0;
+            const regularQuantity = slot.quantity - boosterFunQuantity;
+            return sum + (regularQuantity * mainValue) + (boosterFunQuantity * extraValue);
+        }, 0);
+        const rareMythicSlots = collectorSlots
+            .filter(slot => slot.isRareOrMythic)
+            .reduce((sum, slot) => sum + slot.quantity, 0);
+        const boosterFunSlots = summarizeCollectorBoosterFunSlots(collectorSlots);
+        const guaranteedSlots = summarizeCollectorSlots(collectorSlots);
 
         return {
             boxType,
             boostersPerBox,
+            collectorSlots,
+            collectorBoosterFunSlots: boosterFunSlots,
             boosterExpectedValue,
             boxExpectedValue: boosterExpectedValue * boostersPerBox,
             notes: [
-                `Collector: 5 Rara/Mítica, 4 Infrecuente, 5 Común y 1 Tierra por sobre según documentación local.`,
-                `Los tratamientos especiales se modelan mezclando pool principal y extras con ${(extraChance * 100).toFixed(0)}% de peso de extras cuando existe archivo de extras.`
+                `Collector: ${guaranteedSlots} por sobre según documentación local de slots.`,
+                `Booster Fun documentado: ${boosterFunSlots.total} slots por sobre (${boosterFunSlots.rareMythic} Rara/Mítica y ${boosterFunSlots.commonUncommon} Común/Infrecuente). Si hay extras, esos slots usan el pool de extras como aproximación.`,
+                `Tratamientos premium exclusivos de baja frecuencia (~3% o menos) quedan como potencial manual salvo que exista un pool específico; no se suman como jackpot automático.`,
+                `Slots Rara/Mítica garantizados: ${rareMythicSlots}.`
             ]
         };
     }
@@ -374,11 +486,19 @@ function simulateBox(boxType, mainPool, extrasPool, boxPrice, options = DEFAULTS
         for (let booster = 0; booster < model.boostersPerBox; booster++) {
             const cardValues = [];
             if (isCollector) {
-                const extraChance = extrasPool.all.length ? options.extraPoolChanceInCollectorSpecialSlots : 0;
-                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickRareOrMythic(pool, options.mythicRateInRareSlot, random), random));
-                for (let i = 0; i < 4; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Uncommon', random), random));
-                for (let i = 0; i < 5; i++) cardValues.push(pickMixed(mainPool, extrasPool, extraChance, pool => pickByRarity(pool, 'Common', random), random));
-                cardValues.push(pickByRarity(mainPool, 'Land', random));
+                for (const slot of model.collectorSlots || getCollectorSlotModel()) {
+                    for (let i = 0; i < slot.quantity; i++) {
+                        const useBoosterFunExtra = extrasPool.all.length && i < slot.boosterFunQuantity;
+                        if (slot.isRareOrMythic) {
+                            const value = useBoosterFunExtra
+                                ? pickRareOrMythic(extrasPool, options.mythicRateInRareSlot, random)
+                                : pickRareOrMythic(mainPool, options.mythicRateInRareSlot, random);
+                            cardValues.push(value);
+                        } else {
+                            cardValues.push(pickByRarity(useBoosterFunExtra ? extrasPool : mainPool, slot.rarity, random));
+                        }
+                    }
+                }
             } else {
                 for (let i = 0; i < 7; i++) cardValues.push(pickByRarity(mainPool, 'Common', random));
                 for (let i = 0; i < 3; i++) cardValues.push(pickByRarity(mainPool, 'Uncommon', random));
@@ -537,7 +657,7 @@ function buildMarkdown(date, analyses, errors, options) {
     lines.push(`- Collector Booster Box: ${options.collectorBoostersPerBox} sobres por caja.`);
     lines.push(`- Slot Rara/Mítica: ${(options.mythicRateInRareSlot * 100).toFixed(1)}% Mítica y ${(100 - (options.mythicRateInRareSlot * 100)).toFixed(1)}% Rara.`);
     lines.push(`- Slots 13 y 14 de Play Booster: comodines por rareza real observada en los CSV; si hay extras, cada slot usa extras con ${(options.extraPoolChanceInPlayWildcardSlot * 100).toFixed(0)}% de probabilidad base.`);
-    lines.push(`- Collector Booster: los tratamientos especiales se aproximan mezclando extras con ${(options.extraPoolChanceInCollectorSpecialSlots * 100).toFixed(0)}% de peso cuando existe archivo de extras.`);
+    lines.push('- Collector Booster: se lee la estructura de slots del JSON local; los slots Booster Fun documentados usan el pool de extras como aproximación cuando existe archivo de extras.');
     if (options.excludeExtraMythicsFromRoi) {
         lines.push('- Las míticas del pool de extras se excluyen del valor esperado, ROI, simulación de recuperación y precio de equilibrio. Se muestran sólo como posibles hits excepcionales porque su frecuencia real no está documentada en los datos locales.');
     }
@@ -549,7 +669,7 @@ function buildMarkdown(date, analyses, errors, options) {
     lines.push('## Documentación local usada');
     lines.push('');
     lines.push(`- ${docs.play.tipo_sobre}: ${docs.play.total_cartas_jugables} cartas jugables, mínimo ${docs.play.resumen_probabilidades_sobre.minimo_rares_o_miticas} rara/mítica.`);
-    lines.push(`- ${docs.collector.tipo_sobre}: ${docs.collector.total_cartas_jugables} cartas jugables, ${docs.collector.composicion_garantizada_por_rareza.Rara_o_Mítica} raras/míticas garantizadas.`);
+    lines.push(`- ${docs.collector.tipo_sobre}: ${docs.collector.total_cartas_jugables} cartas jugables, ${docs.collector.resumen_probabilidades_sobre.minimo_rares_o_miticas}-${docs.collector.resumen_probabilidades_sobre.maximo_rares_o_miticas} raras/míticas según la estructura documentada.`);
     lines.push('');
     lines.push('## Resumen ejecutivo');
     lines.push('');
