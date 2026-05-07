@@ -5,7 +5,8 @@ const { saveCookies } = require('./browser/session');
 const taskGetExpansions = require('./scraper/tasks/expansions');
 const taskScrapeCards = require('./scraper/tasks/cards');
 const taskScrapeBoxes = require('./scraper/tasks/boxes');
-const { createRL, showMainMenu, askSingleExpansion } = require('./menu');
+const { createRL, showMainMenu, askSingleExpansion, askProfitabilityDate } = require('./menu');
+const { generateBoxProfitability } = require('./analysis/boxProfitability');
 
 // ─── Procesamiento de una expansión (cartas + cajas) ─────────────────
 async function processExpansion(page, exp) {
@@ -19,15 +20,41 @@ async function main() {
     const rl = createRL();
     const option = await showMainMenu(rl);
 
-    if (option === '3') {
+    if (option === '4') {
         console.log('  Hasta luego!');
         rl.close();
         return;
     }
 
-    if (option !== '1' && option !== '2') {
+    if (option !== '1' && option !== '2' && option !== '3') {
         console.log('  Opción no válida.');
         rl.close();
+        return;
+    }
+
+    if (option === '3') {
+        const date = await askProfitabilityDate(rl);
+        if (!date) {
+            rl.close();
+            return;
+        }
+
+        try {
+            logger.info(`Generando análisis de viabilidad para ${date}...`);
+            const result = await generateBoxProfitability(date);
+            console.log('\n  Informes generados correctamente:');
+            console.log(`  CSV:      ${result.csvPath}`);
+            console.log(`  Markdown: ${result.markdownPath}`);
+            console.log(`  Cajas analizadas: ${result.analysesCount}`);
+            if (result.errors.length > 0) {
+                console.log(`  Avisos: ${result.errors.length} colecciones sin datos suficientes. Revisa el markdown.`);
+            }
+        } catch (error) {
+            logger.error(`No se pudo generar el análisis: ${error.message}`);
+            console.log(`  Error: ${error.message}`);
+        } finally {
+            rl.close();
+        }
         return;
     }
 
